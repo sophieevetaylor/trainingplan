@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="header">
-  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v9.4</div>
+  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.0</div>
   <div class="nav">
     <button id="prev">&#8592;</button>
     <div class="date-display" id="dateDisplay"></div>
@@ -39,31 +39,33 @@ var _origLS = window.localStorage;
 try { Object.defineProperty(window, 'localStorage', {get: function(){return _ls;}}); } catch(e){}
 
 const GG_ARMS_START=new Date(2026,4,11,12,0,0);
-const BLOCKS=[{id:"preplan",name:"Pre-Plan: Getting Ready",startDate:"2026-03-27",endDate:"2026-03-29",weeks:1,weeklyKm:"~16",focus:"Final prep before plan starts Monday.",color:"#10b981"},{id:"block1",name:"Block 1: Return to Base",startDate:"2026-03-30",endDate:"2026-04-26",weeks:4,weeklyKm:"28\u201338",focus:"Rebuild frequency to 4 runs, establish strength patterns",color:"#2563eb"},{id:"raceweek_hm1",name:"May 3 HM \u2013 Race Week",startDate:"2026-04-27",endDate:"2026-05-03",weeks:1,weeklyKm:"~20",focus:"Taper & race \u2013 target ~2:05",color:"#dc2626"},{id:"recovery1",name:"Post-Race Recovery",startDate:"2026-05-04",endDate:"2026-05-17",weeks:2,weeklyKm:"15\u201325",focus:"Absorb race, reset for aerobic build",color:"#6b7280"},{id:"block2",name:"Block 2: Aerobic Development",startDate:"2026-05-18",endDate:"2026-06-28",weeks:6,weeklyKm:"30\u201348",focus:"Build to 40\u201345 km/wk, introduce tempo, long runs to 18 km",color:"#0891b2"},{id:"block3",name:"Block 3: Base",startDate:"2026-06-29",endDate:"2026-08-02",weeks:6,weeklyKm:"40\u201348",focus:"Hill work, target sub-75 C2S",color:"#7c3aed"},{id:"cut",name:"Cut \u2013 Pre-Holiday Block",startDate:"2026-08-03",endDate:"2026-08-30",weeks:4,weeklyKm:"18\u201322",focus:"Fat loss. 3 runs, 3\u20134 lifts, 13k steps. Long run replaced by walking.",color:"#C4607A"},{id:"holiday",name:"Holiday \u2013 Hold the Line",startDate:"2026-08-31",endDate:"2026-09-30",weeks:5,weeklyKm:"12\u201315",focus:"3 easy runs + 2 glute sessions. No tracking, no deficit.",color:"#0891b2"},{id:"restart",name:"Return to Training",startDate:"2026-10-01",endDate:"2026-10-11",weeks:6,weeklyKm:"25\u219240",focus:"Rebuild aerobic base and lifting volume after the layoff",color:"#059669"},{id:"p1",name:"Phase 1 \u2013 The Cut",startDate:"2026-10-12",endDate:"2027-01-03",weeks:12,weeklyKm:"21\u201325",focus:"Deficit to the flight. Steady to 7 Dec, then the push: 18,000 steps a day and Saturday cardio, same food. Maintenance 24\u201326 Dec. Gym Mon, Tue, Thu with longer finishers. Runs Wed, Fri, Sun. Loads held.",color:"#C4607A"},{id:"p2",name:"Phase 2 \u2013 The Move",startDate:"2027-01-04",endDate:"2027-01-17",weeks:2,weeklyKm:"15\u201325",focus:"Maintenance through packing, the 8 Jan flight and the first week in NYC. Hold weight, hold muscle.",color:"#0891b2"},{id:"block7",name:"Block 7: Aerobic Rebuild + Speed",startDate:"2027-01-18",endDate:"2027-02-28",weeks:6,weeklyKm:"40\u201350",focus:"400m/800m reps, speed development",color:"#2563eb"},{id:"block8",name:"Block 8: C2S Specific Peak",startDate:"2027-03-01",endDate:"2027-05-31",weeks:13,weeklyKm:"45\u201350",focus:"Hill power, sustained tempo",color:"#7c3aed"},{id:"block9",name:"Block 9: C2S Final Sharpening",startDate:"2027-06-01",endDate:"2027-08-15",weeks:11,weeklyKm:"45\u201350",focus:"PEAK: Sub-70 City2Surf",color:"#dc2626"}];
+const BLOCKS=[{id:"preplan",name:"Pre-Plan: Getting Ready",startDate:"2026-03-27",endDate:"2026-03-29",weeks:1,weeklyKm:"~16",focus:"Final prep before plan starts Monday.",color:"#10b981"},{id:"block1",name:"Block 1: Return to Base",startDate:"2026-03-30",endDate:"2026-04-26",weeks:4,weeklyKm:"28\u201338",focus:"Rebuild frequency to 4 runs, establish strength patterns",color:"#2563eb"},{id:"raceweek_hm1",name:"May 3 HM \u2013 Race Week",startDate:"2026-04-27",endDate:"2026-05-03",weeks:1,weeklyKm:"~20",focus:"Taper & race \u2013 target ~2:05",color:"#dc2626"},{id:"recovery1",name:"Post-Race Recovery",startDate:"2026-05-04",endDate:"2026-05-17",weeks:2,weeklyKm:"15\u201325",focus:"Absorb race, reset for aerobic build",color:"#6b7280"},{id:"block2",name:"Block 2: Aerobic Development",startDate:"2026-05-18",endDate:"2026-06-28",weeks:6,weeklyKm:"30\u201348",focus:"Build to 40\u201345 km/wk, introduce tempo, long runs to 18 km",color:"#0891b2"},{id:"block3",name:"Block 3: Base",startDate:"2026-06-29",endDate:"2026-08-02",weeks:6,weeklyKm:"40\u201348",focus:"Hill work, target sub-75 C2S",color:"#7c3aed"},{id:"cut",name:"Cut \u2013 Pre-Holiday Block",startDate:"2026-08-03",endDate:"2026-08-30",weeks:4,weeklyKm:"18\u201322",focus:"Fat loss. 3 runs, 3\u20134 lifts, 13k steps. Long run replaced by walking.",color:"#C4607A"},{id:"holiday",name:"Holiday \u2013 Hold the Line",startDate:"2026-08-31",endDate:"2026-09-30",weeks:5,weeklyKm:"12\u201315",focus:"3 easy runs + 2 glute sessions. No tracking, no deficit.",color:"#0891b2"},{id:"restart",name:"Return to Training",startDate:"2026-10-01",endDate:"2026-10-11",weeks:6,weeklyKm:"25\u219240",focus:"Rebuild aerobic base and lifting volume after the layoff",color:"#059669"},{id:"p1",name:"Phase 1 \u2013 The Cut",startDate:"2026-10-12",endDate:"2026-12-27",weeks:11,weeklyKm:"21\u201325",focus:"Deficit to the flight. Steady to 7 Dec, then the push: 18,000 steps a day and Saturday cardio, same food. Maintenance 24\u201326 Dec. Gym Mon, Tue, Thu with longer finishers. Runs Wed, Fri, Sun. Loads held.",color:"#C4607A"},{id:"fl1",name:"Fat loss 1",startDate:"2026-12-28",endDate:"2027-02-21",weeks:8,weeklyKm:"12\u201317",focus:"1,850 kcal, 4 lifts, 2 easy runs, 10,000 steps",color:"#C4607A"},{id:"brk",name:"Maintenance break",startDate:"2027-02-22",endDate:"2027-03-07",weeks:2,weeklyKm:"12\u201317",focus:"Same training, about 2,200 kcal",color:"#0891b2"},{id:"fl2",name:"Fat loss 2",startDate:"2027-03-08",endDate:"2027-05-02",weeks:8,weeklyKm:"12\u201317",focus:"1,850 kcal, same routine",color:"#C4607A"},{id:"hold",name:"Hold and build",startDate:"2027-05-03",endDate:"2027-12-31",weeks:35,weeklyKm:"12\u201317",focus:"Maintenance, glutes first",color:"#059669"}];
 
 function ggArmsActive(d){
   const day=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0);
-  return day>=GG_ARMS_START;
+  return day>=GG_ARMS_START&&!isP27(d);
 }
+
+// New plan: arm circuits live in the Tue and Fri gym sessions; her videos are an optional extra on Wed and Sun
+function ggArmsOptional(d){return isP27(d)&&(d.getDay()===3||d.getDay()===0);}
 
 function getBridalArmsDay(){
   const today=new Date(currentDate.getFullYear(),currentDate.getMonth(),currentDate.getDate(),12,0,0);
-  if(!ggArmsActive(today))return null;
   const diff=Math.floor((today-GG_ARMS_START)/864e5);
   return(diff%14)+1;
 }
 
 function renderBridalArms(){
-  if(!ggArmsActive(currentDate))return"";
+  var opt=ggArmsOptional(currentDate);if(!ggArmsActive(currentDate)&&!opt)return"";
   var d=getBridalArmsDay();
   return'<div class="bridal-arms-card">'
     +'<div class="bridal-arms-header" style="margin-bottom:10px">'
     +'<div class="bridal-arms-title">\uD83D\uDCAA Gabby George Arms \u2014 Day '+d+' of 14</div>'
-    +'<div class="bridal-arms-badge">\uD83C\uDF36 Daily</div>'
+    +'<div class="bridal-arms-badge">'+(opt?"Optional":"\uD83C\uDF36 Daily")+'</div>'
     +'</div>'
     +'<div style="font-size:13px;color:#9D4070;line-height:1.6;margin-bottom:12px">'
     +'7 min \u00B7 1\u20133 lb weights or bodyweight \u00B7 high rep, no rest.'
-    +'<br>Open Gabby George on TikTok and follow along with Day '+d+'.</div>'+'<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 11px;background:rgba(236,72,153,0.06);border:0.5px solid rgba(236,72,153,0.15);border-radius:8px;margin-bottom:12px"><span style="font-size:13px">\uD83C\uDFAF</span><div style="flex:1"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#DB2777;margin-bottom:1px">What this builds</div><div style="font-size:11.5px;color:#9D4070;line-height:1.5">Toned arms without size \u2014 light high-rep work firms and defines but can\u2019t add bulk. Owning all arm work keeps gym sessions free for glutes + delts.</div></div></div>'
+    +'<br>Open Gabby George on TikTok and follow along with Day '+d+'.</div>'+'<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 11px;background:rgba(236,72,153,0.06);border:0.5px solid rgba(236,72,153,0.15);border-radius:8px;margin-bottom:12px"><span style="font-size:13px">\uD83C\uDFAF</span><div style="flex:1"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#DB2777;margin-bottom:1px">What this builds</div><div style="font-size:11.5px;color:#9D4070;line-height:1.5">Toned arms without size \u2014 light high-rep work firms and defines but can\u2019t add bulk. '+(opt?"Your gym circuits on Tuesday and Friday already cover arms, so this is a bonus.":"Owning all arm work keeps gym sessions free for glutes + delts.")+'</div></div></div>'
     +'<a href="https://www.tiktok.com/@gabbylgeorge" target="_blank" rel="noopener" class="ba-link" style="display:block;text-align:center;padding:10px;font-size:13px">'
     +'\u25B6 Open Gabby George on TikTok</a>'
     +'<div class="run-check-row" onclick="toggleBridalArms()">'
@@ -163,12 +165,9 @@ function isXmas(d){const c=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,
 
 function stepTarget(dt){const cd=dt||currentDate;const b=getBlock(cd);const dow=cd.getDay();
   const wknd=(dow===0||dow===6);
+  if(isP27(cd))return dow===0?"Rest day: gentle walk":"10,000 steps";
   if(!b)return wknd?"14,000 steps":"12,000 steps";
-  if(b.id==="p2"){const fc=new Date(cd.getFullYear(),cd.getMonth(),cd.getDate(),12,0,0),fly=parseLocal("2027-01-08");
-    if(fc<fly)return wknd?"14,000 steps":"12,000 steps";
-    if(fc.getTime()===fly.getTime())return"8,000 steps";
-    return"walk \u2014 NYC does it for you";}
-  if(b.id==="p1"){if(isXmas(cd))return"10,000 steps";if(cd>=parseLocal("2026-12-08"))return"18,000 steps";if(cd>=parseLocal("2026-11-02"))return wknd?"15,000 steps":"14,000 steps";return wknd?"14,000 steps":"12,000 steps";}
+  if(b.id==="p1"){if(isXmas(cd)||gDs(cd)==="2026-12-27")return"10,000 steps";if(cd>=parseLocal("2026-12-08"))return"18,000 steps";if(cd>=parseLocal("2026-11-02"))return wknd?"15,000 steps":"14,000 steps";return wknd?"14,000 steps":"12,000 steps";}
   if(b.id==="postblock")return"10,000 steps";
   if(b.id==="holiday")return"walk, don\u2019t count";
   if(b.id==="restart")return"12,000 steps";
@@ -180,10 +179,125 @@ function getBlock(d){const c=new Date(d.getFullYear(),d.getMonth(),d.getDate(),1
 function getWeek(d,b){const c=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0);return Math.floor((c-parseLocal(b.startDate))/(864e5*7))+1}
 function phase(id){if(id==="block6")return"hypertrophy";if(id==="block9")return"maintenance";if(id==="p2")return"maintenance";if((id==="p1"||id==="p3")&&isDeloadWk(currentDate))return"maintenance";return"base"}
 
+// ===== 2027 plan (from 28 Dec 2026): 4 lifts, 2 easy runs, 1,850 kcal. =====
+var PLAN27="2026-12-28";
+var HT_HEAVY="Hip thrust (booty builder)",HT_LIGHT="Hip thrust (light)";
+function isP27(d){return gDs(d)>=PLAN27;}
+function p27Week(d){return Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0)-parseLocal(PLAN27))/(864e5*7)+0.01)+1;}
+// Saturday run: 45 min, +5 a week to 75, back to 45 every 4th week
+function longRunMin(n){return n%4===0?45:Math.min(75,45+5*(n-1-Math.floor((n-1)/4)));}
+function kmFor(min){return Math.round(min/6.6)+"\u2013"+Math.round(min/5.9);}
+var RIR="Leave about 2 good reps in the tank";
+var P27={
+A:function(){return{name:"Strength A \u2013 Glutes, heavy",duration:"50 min",stairs:"Easy",exercises:[
+  {name:HT_HEAVY,sets:4,reps:"6\u201310",load:"68\u201372 kg",tempo:"2-sec squeeze at the top",note:"KEY LIFT. Holding this weight through the deficit is the win. "+RIR+"."},
+  {name:"Dumbbell RDL",sets:3,reps:"8\u201310",load:"Start 12 kg DBs",tempo:"3 sec down, feel the stretch",note:"New. Glutes in a deep stretch. The range is short on you, so go slow."},
+  {name:"Abductor machine (torso forward)",sets:3,reps:"12\u201320",load:"40\u201345 kg",tempo:"Squeeze out, slow return",note:"Side and upper glute"},
+  {name:"Cable kickback (angled out)",sets:2,reps:"12\u201315 each leg",load:"7\u20138 kg",tempo:"Back and slightly out",note:"Upper-outer glute"},
+  {name:"Pallof press",sets:2,reps:"10 each side",load:"8\u201312 kg cable",tempo:"Press out, hold 1 sec",note:"Core control without building the waist"}
+]}},
+B:function(){return{name:"Strength B \u2013 Upper body + arms",duration:"50 min",stairs:"Moderate",exercises:[
+  {name:"Lat pulldown",sets:3,reps:"8\u201312",load:"33\u201338 kg",tempo:"Lead with the elbows",note:RIR},
+  {name:"DB bench press",sets:3,reps:"8\u201312",load:"12.5\u201314 kg DBs",tempo:"Slow lower",note:"Machine chest press is fine too"},
+  {name:"Seated cable row (elbows wide)",sets:3,reps:"8\u201312",load:"30\u201335 kg",tempo:"Squeeze 1 sec",note:"Upper back and posture"},
+  {name:"Seated DB shoulder press",sets:2,reps:"8\u201312",load:"10\u201311 kg DBs",tempo:"3-sec lower",note:"Two sets is enough: the circuit finishes your shoulders"},
+  {name:"Arm circuit: arms + shoulders",sets:2,reps:"5 moves",load:"2\u20133 kg DBs",tempo:"Straight through, rest 45 sec between rounds",note:"Always last, so tired arms don\u2019t limit your rows and presses",
+   moves:["Bicep curl \u00D7 15","Half-range curl pulses, top half \u00D7 15","Overhead tricep extension \u00D7 15","Lateral raise \u00D7 12","Small arm circles, 20 sec each way"]}
+]}},
+C:function(){return{name:"Strength C \u2013 Glutes, stretch + side",duration:"50 min",stairs:"Easy",exercises:[
+  {name:"45\u00B0 hip extension",sets:3,reps:"10\u201315",load:"Start with a 5 kg plate",tempo:"Slow down, squeeze up",note:"New. Glutes under stretch. "+RIR+"."},
+  {name:"Single-leg hip thrust",sets:3,reps:"8\u201312 each leg",load:"Start 5 kg DB on hip",tempo:"2-sec squeeze, hips level",note:"Evens out left and right"},
+  {name:"Step-up (lean forward)",sets:2,reps:"8\u201310 each leg",load:"Start 5 kg DBs",tempo:"Drive through the heel, slow lower",note:"New. Low dose: strong legs for skiing and running, not size"},
+  {name:"Hamstring curl",sets:2,reps:"10\u201315",load:"Start 15 kg",tempo:"3-sec return",note:"New. Protects your knees and hamstrings for running"},
+  {name:"Abductor machine (upright, slow)",sets:3,reps:"12\u201320",load:"35\u201340 kg",tempo:"3-sec negatives",note:"Side glute"}
+]}},
+D:function(){return{name:"Strength D \u2013 Upper + light glutes",duration:"50 min",stairs:"Easy",flexible:true,exercises:[
+  {name:HT_LIGHT,sets:3,reps:"12\u201315",load:"52\u201356 kg",tempo:"Constant tension",note:"Lighter than Monday on purpose. Logged separately from your heavy sets."},
+  {name:"Seated cable row (elbows wide)",sets:3,reps:"10\u201312",load:"30\u201335 kg",tempo:"Squeeze 1 sec",note:"Upper back"},
+  {name:"Incline DB press",sets:3,reps:"10\u201312",load:"Start 10 kg DBs",tempo:"Slow lower",note:"New. Upper chest and front of the shoulder"},
+  {name:"Ab crunch machine",sets:2,reps:"12\u201315",load:"Moderate",tempo:"3-sec negative",note:"Moderate load only"},
+  {name:"Arm circuit: triceps + back of shoulders",sets:2,reps:"5 moves",load:"2\u20133 kg DBs",tempo:"Straight through, rest 45 sec between rounds",note:"Skipping Friday\u2019s gym? Do just this at home.",
+   moves:["Tricep kickback \u00D7 15","Kickback pulses at the top \u00D7 15","Hammer curl \u00D7 15","Bent-over reverse fly \u00D7 12","Front raise to shoulder height \u00D7 12"]}
+]}}
+};
+function strFor(letter,p,d){return isP27(d||currentDate)?P27[letter]():({A:SA,B:SB,C:SC,D:SD})[letter](p);}
+function plan27(date,b,w){
+  var d=date.getDay(),n=p27Week(date),o={run:null,str:null,other:null,notes:[],optional:false};
+  if(d===1){o.str=P27.A();o.notes.push("Your most important lift of the week. Match or beat last Monday\u2019s hip thrust.");}
+  else if(d===2){o.str=P27.B();o.notes.push("Order: heavy lifts, arm circuit, StairMaster.");}
+  else if(d===3){o.run={type:"Easy run",km:kmFor(30),min:"30 min",pace:"By feel, 5:50/km or slower",int:"HR under 155",note:"Full sentences the whole way. Slower than feels natural is right."};o.notes.push("Swap this for Pilates some weeks if you like. Gabby George arms are optional today.");}
+  else if(d===4){o.str=P27.C();o.notes.push("If your glutes feel flat today, shorten next Wednesday\u2019s run first.");}
+  else if(d===5){o.str=P27.D();o.optional=true;o.notes.push("FLEXIBLE. Monday, Tuesday and Thursday already make a successful week, so this one is a bonus.");}
+  else if(d===6){var m=longRunMin(n);o.run={type:"Long easy run",km:kmFor(m),min:m+" min",pace:"By feel, 5:50/km or slower",int:"HR under 155",note:(n%4===0?"Shorter week on purpose. Let your legs catch up.":m>=75?"75 min is the cap. Don\u2019t build past it.":"Building about 5 min a week, up to 75.")+" Keep it conversational."};o.notes.push(b.id==="fl1"||b.id==="fl2"?"Food is 2,000 kcal today. The extra goes on toast and a banana before you run.":"Eat your maintenance calories, with carbs before you run.");}
+  else{o.notes.push("REST DAY. No step target. A gentle walk is plenty.");}
+  if(gDs(date)===PLAN27)o.notes.unshift("NEW PLAN STARTS. Weigh in, take your measurements and photos, and log your hip thrust. Then leave the plan alone for three weeks.");
+  if(gDs(date)===FLY_DAY)o.notes.unshift("Flight day. If the gym doesn\u2019t happen, nothing is lost.");
+  if(b.id==="fl1"&&w===4&&d===1)o.notes.unshift("THREE-WEEK CHECK. Open Coach: it tells you whether to change your food.");
+  if(b.id==="fl1"&&w===8)o.notes.push("Last week before your maintenance break. Don\u2019t skip the break, even if this is going well.");
+  if(b.id==="brk")o.notes.push("MAINTENANCE BREAK. Same training, about 2,200 kcal. Expect 0.5\u20131.5 kg of water in the first few days. It isn\u2019t fat.");
+  if(b.id==="hold"&&w===1)o.notes.push("Fat-loss phases done. Reassess here: hold, build glutes, or do another short phase.");
+  return o;
+}
+var FLY_DAY="2027-01-08";
+// All weigh-ins from the scale, this app and the food app (same phone storage)
+function allWeights(){
+  var pts={};((garmin.data&&garmin.data.weights)||[]).forEach(function(w){if(w.kg)pts[w.date]=+w.kg;});
+  try{JSON.parse(localStorage.getItem("bdy_weight")||"[]").forEach(function(w){if(w.date&&+w.val>0)pts[w.date]=+w.val;});}catch(e){}
+  getMeasurements().forEach(function(m){if(m.d&&m.weight)pts[m.d]=+m.weight;});
+  return Object.keys(pts).sort().map(function(k){return{date:k,kg:pts[k]};});
+}
+function rateCheck(d){
+  var c=parseLocal(gDs(d)),W=allWeights().filter(function(w){return w.date>=PLAN27;});
+  function win(a,b){var v=W.filter(function(w){var age=Math.round((c-parseLocal(w.date))/864e5);return age>=a&&age<=b;}).map(function(w){return w.kg;});return{n:v.length,avg:v.length>=3?v.reduce(function(s,x){return s+x;},0)/v.length:null};}
+  var a0=win(0,6),a2=win(14,20);
+  return{now:a0.avg,nNow:a0.n,rate:a0.avg!=null&&a2.avg!=null?(a2.avg-a0.avg)/2:null};
+}
+function rateCard27(){
+  var R=rateCheck(currentDate),r=R.rate,col="#6B5B8A",title,body,rt=garmin.data&&garmin.data.recoveryTrend,cy=garmin.data&&garmin.data.cycle,strain=!!(rt&&rt.strain),week=p27Week(currentDate);
+  if(r==null){
+    title=week<=3?"Building your baseline":"Needs a few more weigh-ins";
+    body=(week<=3?"Your first check is Monday 18 January. Change nothing until then. ":"It compares this week with two weeks ago and needs 3 weigh-ins in each. ")+"Weigh in 3 or 4 mornings a week: "+R.nNow+" in the last 7 days"+(R.now!=null?", averaging "+R.now.toFixed(1)+" kg":"")+".";
+  }else{
+    var kg=Math.round(r*100)/100,txt=(kg>=0?"down ":"up ")+Math.abs(kg).toFixed(2)+" kg a week";
+    if(kg>0.45){title="A bit fast: "+txt;body="Add 150 kcal a day, mostly carbs. Losing faster than this costs muscle and energy.";col="#B8883E";}
+    else if(kg>=0.2){title="On pace: "+txt;body="Change nothing.";col="#2D6A4F";if(strain){title="On pace, but recovery is slipping";body="Keep the food the same, protect your sleep and cut StairMaster to 10 min this week.";col="#B8883E";}}
+    else if(strain){title="Slow, and recovery is slipping: "+txt;body="Don\u2019t cut food or add steps. Fix sleep first, then check again next Monday.";col="#B8883E";}
+    else if(cy&&cy.waterThisWeek){title="Probably cycle water: "+txt;body="Hold the plan and check again next Monday.";}
+    else{title="Slower than planned: "+txt;body="Check your logging first, especially weekends, drinks and coffees. If it\u2019s accurate, cut 100 kcal a day or add 1,500 steps. Not both.";col="#B8883E";}
+  }
+  return p27Box("MONDAY CHECK \u00B7 TARGET 0.2\u20130.45 KG A WEEK",title,body,col,gMondayAdjust(null,title,body,col).html);
+}
+function p27Box(eye,title,body,col,extra){return'<div style="background:rgba(255,255,255,0.55);border-radius:14px;padding:14px 16px;margin-bottom:12px;border:0.5px solid rgba(180,160,190,0.15)"><div style="font-size:10px;font-weight:700;letter-spacing:1.2px;color:#A898B0;margin-bottom:4px">'+eye+'</div><div style="font-size:14px;font-weight:700;color:'+col+';margin-bottom:4px">'+title+'</div><div style="font-size:12.5px;color:#4A3D5A;line-height:1.55">'+body+'</div>'+(extra||"")+'</div>';}
+// Early warning: Monday's heavy hip thrust falling two sessions running
+function hipThrustTrend(){
+  var L=[],today=gDs(currentDate),d=parseLocal(PLAN27);
+  for(;gDs(d)<=today;d.setDate(d.getDate()+1)){try{var x=JSON.parse(localStorage.getItem(exLogKey(d))||"{}")[HT_HEAVY],w=x&&parseFloat(x.w),r=x&&parseInt(x.r)||0;if(w>0)L.push({w:w,r:r,e:w*(1+r/30)});}catch(e){}}
+  var n=L.length,a=L[n-3],b=L[n-2],c=L[n-1];
+  return{list:L,drop:n>=3&&b.e<a.e*0.99&&c.e<b.e*0.99};
+}
+// Old light pump sets shared the heavy lift\u2019s name; keep them out of the heavy trend
+function dropPump(L){var mx=Math.max.apply(null,L.map(function(x){return x.w;}));return L.filter(function(x){return!x.old||x.w>=mx*0.85;});}
+function hipThrustCard(){
+  var T=hipThrustTrend(),n=T.list.length,l=T.list[n-1],s=l?l.w+" kg"+(l.r?" \u00D7 "+l.r:""):"";
+  if(T.drop)return p27Box("MONDAY HIP THRUST","Down two sessions running: "+s,"Cut StairMaster to 10 min on Monday and Thursday. If it drops again, shorten Saturday\u2019s run. Protect the glute lifting.","#C4607A");
+  if(!n)return p27Box("MONDAY HIP THRUST","Log your first heavy session","This is your best sign that you\u2019re keeping muscle. It warns you if the weight falls two sessions in a row.","#6B5B8A");
+  return p27Box("MONDAY HIP THRUST","Latest: "+s,n<3?"Needs three sessions before it can spot a trend.":"Holding. That\u2019s what success looks like in a deficit.","#2D6A4F");
+}
+function phasePanel27(bid,b,c,daysTo,card,stepsChip){
+  var wk=getWeek(c,b),chips=["Gym Mon Tue Thu","Fri flexible","Runs Wed Sat","StairMaster 20 min",stepsChip()];
+  if(bid==="fl1"||bid==="fl2"){
+    var end=bid==="fl1"?"2027-02-22":"2027-05-03",n=daysTo(end);
+    return card("#C4607A,#A04060",(bid==="fl1"?"Fat loss 1":"Fat loss 2")+" \u00B7 week "+wk+" of "+b.weeks,"One routine, every week",["1,850 kcal \u00B7 Sat 2,000","Protein 130\u2013150g"].concat(chips),
+      "Next: "+(bid==="fl1"?"two-week maintenance break from 22 Feb":"reassess on 3 May")+". Stop the deficit and see a doctor for a late or missing period, bone pain in one spot, dizziness or exhaustion that won\u2019t lift.",n,n===1?"day to go":"days to go")+rateCard27()+hipThrustCard();
+  }
+  if(bid==="brk"){var m=daysTo("2027-03-08");return card("#0891b2,#0e7490","Maintenance break \u00B7 week "+wk+" of 2","Eat more, train the same",["About 2,200 kcal","Protein 130g+"].concat(chips),"Next: fat loss 2 from 8 Mar.",m,m===1?"day to go":"days to go")+hipThrustCard();}
+  return card("#059669,#047857","Hold and build","Maintenance, glutes first",["About 2,200 kcal","Protein 130g+"].concat(chips),"Choose your next step: hold, build glutes, or another short fat-loss phase.",null,"")+hipThrustCard();
+}
+
 function getPlan(date){
 const b=getBlock(date);if(!b)return{block:null,message:"No training scheduled."};
 const w=getWeek(date,b),d=date.getDay(),p=phase(b.id);
-let run=null,str=null,other=null,notes=[],race=false,spin=false,tmOptional=false;
+let run=null,str=null,other=null,notes=[],race=false,spin=false,tmOptional=false,strOptional=false;
 function week(o){
 const q=o.q||{type:"Easy run",km:"6",pace:"5:50\u20136:10/km",int:"Zone 2",note:""};
 const ek=o.ek||"5\u20136",ep=o.ep||"5:50\u20136:10/km";
@@ -276,7 +390,6 @@ const P={
 const t=P[d];if(t){run=t.run;str=t.str;other=t.other;spin=t.spin||false;if(t.notes)notes=t.notes}
 notes.push("Post-HM body-comp block \u2014 glutes lead, 3 easy runs only, deficit can deepen.");
 }
-else if(b.id==="block7"){const sr=w<=2?"8\u00D7400m @ 4:40\u20134:50":w<=4?"10\u00D7400m @ 4:35\u20134:45":w<=6?"6\u00D7600m @ 4:35\u20134:45":"5\u00D7800m @ 4:40\u20134:50",monRun={type:"Easy run (AM)",km:"5\u20136",pace:"5:35\u20135:55/km",int:"Zone 2",note:"5th run \u2014 before gym."};const t=week({q:{type:"Speed session",km:"~8 total",pace:sr,int:"Zone 4\u20135",note:"2 km WU \u2192 reps (90s jog) \u2192 2 km CD"},ek:"5\u20136",lr:{type:"Long run",km:"15\u201318",pace:"5:45\u20136:05/km",int:"Zone 2",note:""},mr:monRun});applyWeek(t);if(w===8)notes.push("Deload week");}
 else if(b.id==="cut"){
 const dl=isDeloadWk(date),pc=dl?"maintenance":"base";
 const P={
@@ -345,65 +458,16 @@ if(push&&date<parseLocal("2026-12-14"))notes.push("THE PUSH STARTS. You\u2019ve 
 if(xm)notes.push(date.getDate()===25?"CHRISTMAS DAY. Maintenance today (2,100 kcal), so enjoy it. The run is optional; a walk counts.":"CHRISTMAS MAINTENANCE, 24 to 26 Dec: 2,100 / 2,000 kcal, sessions as planned. Back on the cut on 27 Dec.");
 notes.push("Steps: "+stepTarget()+".");
 }
-else if(b.id==="p2"){
-tmOptional=true;
-const fly=parseLocal("2027-01-08"),dc=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12,0,0);
-if(dc<fly){
-const P={
-1:{str:SA("base"),other:"PM: Pilates",notes:["Strength A. Full sets, same loads. You\u2019re at maintenance now, so it should feel easier than last week."]},
-2:{str:SB("base"),other:"PM: Pilates",notes:["Strength B."]},
-3:{run:{type:"Easy run",km:"6\u20137",pace:"5:50\u20136:10/km",int:"Zone 2",note:"40 min easy."}},
-4:{str:SC("base"),notes:["Strength C."]},
-5:{run:{type:"Easy run",km:"6\u20137",pace:"5:50\u20136:10/km",int:"Zone 2",note:"40 min easy."}},
-6:{notes:["REST DAY. Walk. Packing counts."]},
-0:{run:{type:"Long easy run",km:"9\u201311",pace:"5:50\u20136:15/km",int:"Zone 2",note:"60\u201370 min, conversational."}}
-};
-const t=P[d];if(t){applyWeek(t)}
-if(w===1)notes.push("Cut done. Maintenance from 4 Jan, so expect the scale up 0.5\u20131.5 kg in the first few days. That\u2019s glycogen and water refilling, not fat.");
-notes.push("MOVE PHASE. Maintenance calories, protein floor 120g. Same sessions until the flight; the finishers are optional.");
-}
-else if(dc.getTime()===fly.getTime()){
-notes=["FLIGHT DAY. No session.","Compression socks, water every hour, no alcohol, and walk the aisle every couple of hours. Flight puffiness clears in 2\u20133 days."];
-}
-else{
-const P={
-1:{str:SA("maintenance"),notes:["Strength A at whatever gym you can get. Match the loads if the equipment allows; if not, match the effort."]},
-2:{str:SB("maintenance"),notes:["Strength B. Three lifts a week is enough to hold everything through a relocation."]},
-3:{run:{type:"Easy run",km:"5\u20136",pace:"Whatever feels easy",int:"Zone 2",note:"30 min."}},
-4:{str:SC("maintenance"),notes:["Strength C."]},
-5:{run:{type:"Easy run",km:"5\u20136",pace:"Whatever feels easy",int:"Zone 2",note:"30 min. Keeps the aerobic base alive."}},
-6:{notes:["REST DAY. Unpack. Walk."]},
-0:{run:{type:"Easy run",km:"5\u20136",pace:"Whatever feels easy",int:"Zone 2",note:"30 min."}}
-};
-const t=P[d];if(t){applyWeek(t)}
-if(dc.getTime()===parseLocal("2027-01-09").getTime())notes.push("First day in NYC. Rest, unpack and walk.");
-if(dc.getTime()===parseLocal("2027-01-10").getTime())notes.push("First run in NYC. Shake out the flight: any pace is fine.");
-notes.push("MOVE PHASE \u2014 maintenance calories, protein floor 120g. Target is to come out at the same weight. That is a win, not a plateau.");
-}
-}
-else if(b.id==="postblock"){
-const P={
-1:{str:SA("base"),other:"PM: Pilates"},
-2:{str:SB("base"),other:"PM: Pilates"},
-3:{run:{type:"Easy run",km:"6\u20137",pace:"5:50\u20136:10/km",int:"Zone 2",note:"40 min easy. Pace work returns with the 2027 build."}},
-4:{str:SC("base")},
-5:{run:{type:"Easy run",km:"6\u20137",pace:"5:50\u20136:10/km",int:"Zone 2",note:"40 min easy."}},
-6:{notes:["REST DAY."]},
-0:{run:{type:"Long easy run",km:"10\u201312",pace:"5:50\u20136:15/km",int:"Zone 2",note:"Easy long run, settled in NYC."}}
-};
-const t=P[d];if(t){applyWeek(t)}
-if(w===1)notes.push("Settled in NYC. Eat at maintenance, keep the loads, easy running only. Reassess in January.");
-}
-else if(b.id==="block8"){const hr=w<=3?"8\u00D790 sec":w<=6?"10\u00D790 sec":w<=8?"6\u00D72 min":"4\u00D790 sec (taper)",monRun={type:"Easy run (AM)",km:"5\u20136",pace:"5:35\u20135:55/km",int:"Zone 2",note:"5th run \u2014 before gym."};const t=week({q:{type:"Hill intervals",km:"~7 total",pace:hr+" uphill @ hard",int:"Zone 4",note:"2 km WU \u2192 hills \u2192 2 km CD"},ek:"5\u20136",lr:{type:"Long run (hilly)",km:"14\u201318",pace:"5:40\u20136:00/km",int:"Zone 2",note:"Choose hilly routes"},mr:monRun});applyWeek(t);}
-else if(b.id==="block9"){const tp=w>=8,rw=w>=10,monRun={type:"Easy run (AM)",km:tp?"5":"5\u20136",pace:"5:30\u20135:50/km",int:"Zone 2",note:"5th run \u2014 before gym."};if(rw){const P={1:{str:SA("maintenance"),notes:["Light gym. Last strength before A-race."]},2:{run:{type:"Strides",km:"4",pace:"Easy + 4\u00D730s strides",int:"Easy",note:""}},3:{run:{type:"Easy run",km:"3",pace:"6:00/km",int:"Zone 1",note:""}},4:{notes:["REST"]},5:{run:{type:"Openers",km:"3",pace:"Easy + 4 strides",int:"Very easy",note:""}},6:{notes:["REST. Trust the work."]},0:{run:{type:"\uD83C\uDFC1 RACE: City2Surf",km:"14.4",pace:"Target ~4:52/km for sub-70",int:"A-RACE",note:""},race:true}};const t=P[d];if(t){applyWeek(t);race=t.race||false}}else{const t=week({q:{type:"C2S rehearsal",km:tp?"8":"10\u201312",pace:"Race effort on hilly course",int:"Zone 3\u20134",note:""},ek:tp?"5":"5\u20136",lr:{type:"Long run",km:tp?"12":"14\u201316",pace:"Moderate on hills",int:"Zone 2",note:""},mr:monRun});applyWeek(t);}}
+else if(isP27(date)){const t=plan27(date,b,w);run=t.run;str=t.str;notes=t.notes;strOptional=t.optional;}
 
-return{block:b,week:w,run,str,other,notes,race,spin,tmOptional};
+return{block:b,week:w,run,str,other,notes,race,spin,tmOptional,strOptional};
 }
 
-const FORM={"Banded glute bridge (warm-up)":{form:"Feet flat hip-width. Drive through heels. Squeeze glutes hard at top \u2014 2-sec hold. Don't let knees cave."},"Hip thrust (booty builder)":{form:"Shoulder blades on pad edge. Chin tucked, look forward. Drive through heels. At lockout:ribs down, pelvis tucked (posterior pelvic tilt). Pause 2 sec and squeeze."},"Single-leg glute bridge":{form:"Back flat, one foot planted, other leg extended or knee held to chest. Drive through the planted heel. Hips level \u2014 don't let the free side drop. Squeeze glute at top for 2 sec."},"DB bench press":{form:"Retract shoulder blades \u2014 squeeze them together and down. Slight arch in upper back. Lower DBs to chest, elbows at 45\u00B0. Press up and slightly inward."},"DB shoulder press":{form:"Start with DBs at ear height, palms forward. Press straight up \u2014 don't let the weights drift forward. Brace core, don't arch back. Lower controlled to ear level."},"Pallof press":{form:"Stand side-on to cable at chest height. Hold handle at chest. Press straight out \u2014 resist the rotation. Arms fully extended, hold 1 sec, return. Your core is fighting the cable's pull."},"Dead bug":{form:"Back flat, arms straight up, knees at 90\u00B0. Press lower back into the floor \u2014 it must NOT leave the ground. Extend opposite arm and leg simultaneously. Breathe out as you extend."},"Banded clamshells (warm-up)":{form:"Side-lying, band above knees, heels together. Open top knee like a clamshell \u2014 rotate from the hip, not lower back. Keep hips stacked vertically. Slow and controlled."},"Romanian deadlift":{form:"Feet hip-width, soft knees locked in position. Push hips BACK \u2014 bar slides down your thighs. Feel the hamstring stretch. Back stays flat \u2014 the moment it rounds, that's your range. Drive hips forward to return."},"Cable kickback":{form:"Face the cable, ankle strap on. Slight forward lean, brace core. Extend leg straight back \u2014 squeeze glute at top. Don't arch lower back to get more range. Controlled, no swinging."},"Nordic curl eccentric":{form:"Kneel on a pad, anchor ankles. Hands ready to catch yourself. Slowly lower body forward \u2014 fight gravity with hamstrings for 5-sec count. Push back up with hands. Training the lowering phase only."},"Lat pulldown":{form:"Grip just wider than shoulders. Lean back ~15\u00B0. Pull bar to upper chest \u2014 lead with elbows, drive them down and back. Squeeze shoulder blades at the bottom. Control the return."},"Seated cable row":{form:"Sit tall, slight knee bend. Pull handle to lower ribcage \u2014 drive elbows straight back. Squeeze shoulder blades 1 sec. Don't lean back to cheat. Torso stays still."},"Bird dog":{form:"All fours, wrists under shoulders, knees under hips. Extend opposite arm and leg \u2014 reach long. Keep hips level (don't let them rotate or drop). Pause 2 sec extended, return controlled."},"Banded lateral walks":{form:"Band just above knees (or ankles for harder). Quarter-squat position \u2014 stay low throughout. Step sideways, leading with the heel. Keep toes forward, don't let knees cave."},"Single-leg hip thrust":{form:"Shoulder blades on bench, one foot planted. Drive through heel. At the top:ribs down, squeeze glute, hold 1\u20132 sec. Keep hips level. If you feel it in your lower back, reset your pelvis."},"Single-leg hip thrust (weighted)":{form:"Same as bodyweight version but with a plate on your hip. Shoulder blades on bench, one foot planted. Drive through heel, squeeze at top with posterior pelvic tilt. Hold 1\u20132 sec."},"Step-ups (low box)":{form:"Forward lean of ~20\u00B0 \u2014 this shifts the load onto your glute instead of your quad. Step up driving through the heel of the working leg. Do NOT push off the back foot \u2014 that is cheating. Stand fully, squeeze glute, then lower controlled."},"Frog pumps":{form:"Lie on back, soles of feet together, knees out wide like a frog. Drive hips up squeezing glutes hard at top. Short range of motion \u2014 this is about the squeeze, not the height. High reps, constant tension."},"Plank variations":{form:"Start with standard forearm plank. Progress to shoulder taps, plank walks, or plank with leg lift. Key cue for all:pelvis tucked, glutes engaged, no hip rocking side to side."},"Abductor machine":{form:"Sit tall or lean your chest forward ~30\u00B0 (forward lean biases the upper glute/medius). Push the pads out with your glutes, pause and squeeze at the widest point, then return slowly \u2014 don\'t let them slam back."},"Donkey kick":{form:"Ankle strap or band. Slight forward lean, brace the core. Drive the heel straight back and up using the glute \u2014 don\'t arch the lower back to get more height. Squeeze hard at the top, slow return."},"DB lateral raise":{form:"Slight bend in the elbows, lead with the elbows not the hands. Raise to shoulder height \u2014 no higher, no swinging or momentum. Pinky slightly higher than thumb. Lower under control over 2 sec."},"Rear delt fly":{form:"Hinge forward or use the cable/pec-deck reversed. Lead with the elbows, squeeze the shoulder blades together at the back. Keep the neck relaxed and don\'t use the traps \u2014 think \u2018pour water from the elbows\u2019."},"Cable crunch":{form:"Kneel facing the cable, rope behind the head. Crunch from the abs \u2014 curl the ribcage toward the pelvis, hips stay still. It\'s a short range: round the spine, don\'t just hinge at the hips. Slow back up."},"Ab crunch machine":{form:"Set the pads snug, hands relaxed on the grips \u2014 don\u2019t pull with the arms. Exhale and crunch the ribcage toward the pelvis; the machine moves because your abs shorten, not because you lean. 3-sec negative on the way back, stop short of fully resting the stack between reps."},"Banded lateral walk":{form:"Band just above the knees (or ankles for harder). Quarter-squat position \u2014 stay low throughout. Step sideways leading with the heel, keep toes forward and don\'t let the knees cave in."},};
+const FORM={"Dumbbell RDL":{form:"Soft knees, weights close to your thighs. Push your hips back and stop when you feel the stretch or your back starts to round, usually around mid-shin. With a long torso your lower back works harder, so brace first and keep it slow. You should feel glutes and hamstrings, not your back."},"45\u00B0 hip extension":{form:"Set the pad just below your hip crease so you can fold freely. Chin tucked, upper back slightly rounded, feet turned out a little. Lower slowly, then squeeze your glutes to bring your body into a straight line. Stop there: don\u2019t arch at the top."},"Step-up (lean forward)":{form:"Low box, about knee height or below. Lean your chest slightly forward, press through the heel of the top foot and don\u2019t push off the floor. Take 2\u20133 seconds to lower."},"Hamstring curl":{form:"Line your knee up with the machine\u2019s pivot. Hips stay down, curl smoothly, then take 3 seconds on the way back."},"Incline DB press":{form:"Bench at about 30\u00B0. Shoulder blades back and down, elbows about 45\u00B0 from your body. Lower to upper-chest height and press up without shrugging."},"Hip thrust (light)":{form:"Same set-up as Monday: bench at the bottom of your shoulder blades, shins vertical at the top, ribs down. Keep moving with no rest at the bottom."},"Hip thrust (booty builder)":{form:"Pad or bench at the bottom of your shoulder blades. Adjust your feet until your shins are vertical at the top. Chin tucked, ribs down, tuck your pelvis at lockout and squeeze for 2 seconds. If you feel it in your quads, move your feet slightly forward."},"Arm circuit":{form:"Light weights, no swinging. The last few reps should feel hard. If your shoulders pinch on the raises, go lighter and stop just below shoulder height. When both rounds are clean, go up by the smallest dumbbell."},"Banded glute bridge (warm-up)":{form:"Feet flat hip-width. Drive through heels. Squeeze glutes hard at top \u2014 2-sec hold. Don't let knees cave."},"Single-leg glute bridge":{form:"Back flat, one foot planted, other leg extended or knee held to chest. Drive through the planted heel. Hips level \u2014 don't let the free side drop. Squeeze glute at top for 2 sec."},"DB bench press":{form:"Retract shoulder blades \u2014 squeeze them together and down. Slight arch in upper back. Lower DBs to chest, elbows at 45\u00B0. Press up and slightly inward."},"DB shoulder press":{form:"Start with DBs at ear height, palms forward. Press straight up \u2014 don't let the weights drift forward. Brace core, don't arch back. Lower controlled to ear level."},"Pallof press":{form:"Stand side-on to cable at chest height. Hold handle at chest. Press straight out \u2014 resist the rotation. Arms fully extended, hold 1 sec, return. Your core is fighting the cable's pull."},"Dead bug":{form:"Back flat, arms straight up, knees at 90\u00B0. Press lower back into the floor \u2014 it must NOT leave the ground. Extend opposite arm and leg simultaneously. Breathe out as you extend."},"Banded clamshells (warm-up)":{form:"Side-lying, band above knees, heels together. Open top knee like a clamshell \u2014 rotate from the hip, not lower back. Keep hips stacked vertically. Slow and controlled."},"Romanian deadlift":{form:"Feet hip-width, soft knees locked in position. Push hips BACK \u2014 bar slides down your thighs. Feel the hamstring stretch. Back stays flat \u2014 the moment it rounds, that's your range. Drive hips forward to return."},"Cable kickback":{form:"Face the cable, ankle strap on. Slight forward lean, brace core. Extend leg straight back \u2014 squeeze glute at top. Don't arch lower back to get more range. Controlled, no swinging."},"Nordic curl eccentric":{form:"Kneel on a pad, anchor ankles. Hands ready to catch yourself. Slowly lower body forward \u2014 fight gravity with hamstrings for 5-sec count. Push back up with hands. Training the lowering phase only."},"Lat pulldown":{form:"Grip just wider than shoulders. Lean back ~15\u00B0. Pull bar to upper chest \u2014 lead with elbows, drive them down and back. Squeeze shoulder blades at the bottom. Control the return."},"Seated cable row":{form:"Sit tall, slight knee bend. Pull handle to lower ribcage \u2014 drive elbows straight back. Squeeze shoulder blades 1 sec. Don't lean back to cheat. Torso stays still."},"Bird dog":{form:"All fours, wrists under shoulders, knees under hips. Extend opposite arm and leg \u2014 reach long. Keep hips level (don't let them rotate or drop). Pause 2 sec extended, return controlled."},"Banded lateral walks":{form:"Band just above knees (or ankles for harder). Quarter-squat position \u2014 stay low throughout. Step sideways, leading with the heel. Keep toes forward, don't let knees cave."},"Single-leg hip thrust":{form:"Shoulder blades on bench, one foot planted. Drive through heel. At the top:ribs down, squeeze glute, hold 1\u20132 sec. Keep hips level. If you feel it in your lower back, reset your pelvis."},"Single-leg hip thrust (weighted)":{form:"Same as bodyweight version but with a plate on your hip. Shoulder blades on bench, one foot planted. Drive through heel, squeeze at top with posterior pelvic tilt. Hold 1\u20132 sec."},"Step-ups (low box)":{form:"Forward lean of ~20\u00B0 \u2014 this shifts the load onto your glute instead of your quad. Step up driving through the heel of the working leg. Do NOT push off the back foot \u2014 that is cheating. Stand fully, squeeze glute, then lower controlled."},"Frog pumps":{form:"Lie on back, soles of feet together, knees out wide like a frog. Drive hips up squeezing glutes hard at top. Short range of motion \u2014 this is about the squeeze, not the height. High reps, constant tension."},"Plank variations":{form:"Start with standard forearm plank. Progress to shoulder taps, plank walks, or plank with leg lift. Key cue for all:pelvis tucked, glutes engaged, no hip rocking side to side."},"Abductor machine":{form:"Sit tall or lean your chest forward ~30\u00B0 (forward lean biases the upper glute/medius). Push the pads out with your glutes, pause and squeeze at the widest point, then return slowly \u2014 don\'t let them slam back."},"Donkey kick":{form:"Ankle strap or band. Slight forward lean, brace the core. Drive the heel straight back and up using the glute \u2014 don\'t arch the lower back to get more height. Squeeze hard at the top, slow return."},"DB lateral raise":{form:"Slight bend in the elbows, lead with the elbows not the hands. Raise to shoulder height \u2014 no higher, no swinging or momentum. Pinky slightly higher than thumb. Lower under control over 2 sec."},"Rear delt fly":{form:"Hinge forward or use the cable/pec-deck reversed. Lead with the elbows, squeeze the shoulder blades together at the back. Keep the neck relaxed and don\'t use the traps \u2014 think \u2018pour water from the elbows\u2019."},"Cable crunch":{form:"Kneel facing the cable, rope behind the head. Crunch from the abs \u2014 curl the ribcage toward the pelvis, hips stay still. It\'s a short range: round the spine, don\'t just hinge at the hips. Slow back up."},"Ab crunch machine":{form:"Set the pads snug, hands relaxed on the grips \u2014 don\u2019t pull with the arms. Exhale and crunch the ribcage toward the pelvis; the machine moves because your abs shorten, not because you lean. 3-sec negative on the way back, stop short of fully resting the stack between reps."},"Banded lateral walk":{form:"Band just above the knees (or ankles for harder). Quarter-squat position \u2014 stay low throughout. Step sideways leading with the heel, keep toes forward and don\'t let the knees cave in."},};
 
 function getForm(name){if(FORM[name])return FORM[name];for(const k in FORM){if(name.includes(k)||k.includes(name))return FORM[k]}return null}
 
+function movesHtml(ex){return ex.moves?'<ol style="grid-column:2/-1;margin:6px 0 2px;padding-left:18px;font-size:12px;color:#4A3D5A;line-height:1.65">'+ex.moves.map(function(m){return'<li>'+m+'</li>';}).join("")+'</ol>':"";}
 function renderExercise(ex,i){
 const f=getForm(ex.name);
 let tags="";
@@ -412,23 +476,37 @@ if(ex.tempo)tags+='<span class="tag tag-tempo">\u23F1\uFE0F '+(ex.tempo)+'</span
 if(ex.note)tags+='<span class="tag-note">'+(ex.note)+'</span>';
 let formHtml="";
 if(f){formHtml='<div class="ex-form"><div class="ex-form-text">\uD83D\uDCD0 '+f.form+'</div></div>';}
-const isBodyweight=!ex.load||ex.load.toLowerCase().includes("bodyweight")||["plank","bird dog","dead bug","banded","frog","nordic"].some(k=>ex.name.toLowerCase().includes(k));
+const isBodyweight=!ex.load||ex.load.toLowerCase().includes("bodyweight")||["plank","bird dog","dead bug","banded","frog","nordic","circuit"].some(k=>ex.name.toLowerCase().includes(k));
 let trackerHtml="";
 if(!isBodyweight){trackerHtml='<div class="ex-tracker" style="grid-column:2/-1;margin-top:4px;display:flex;gap:6px;align-items:center"><span style="font-size:10px;color:#A898B0">Log:</span><input type="number" placeholder="kg" id="exw-'+(i)+'" data-exn="'+encodeURIComponent(ex.name)+'" style="width:50px;padding:3px 6px;border-radius:4px;border:0.5px solid rgba(180,160,190,0.3);font-size:11px;background:rgba(255,255,255,0.5);color:#3D2E4A" onchange="saveExLog('+(i)+')"><span style="font-size:10px;color:#A898B0">\u00D7</span><input type="number" placeholder="reps" id="exr-'+(i)+'" style="width:50px;padding:3px 6px;border-radius:4px;border:0.5px solid rgba(180,160,190,0.3);font-size:11px;background:rgba(255,255,255,0.5);color:#3D2E4A" onchange="saveExLog('+(i)+')"></div>'}
-return'<div class="exercise" id="ex-'+i+'"><div class="ex-check" onclick="toggleEx('+i+')"></div><div class="ex-name">'+ex.name+'</div><div class="ex-sets">'+ex.sets+' \u00D7 '+ex.reps+'</div>'+(tags?'<div class="ex-tags">'+tags+'</div>':'')+trackerHtml+(isBodyweight?"":progressionHint(ex))+formHtml+'</div>';
+return'<div class="exercise" id="ex-'+i+'"><div class="ex-check" onclick="toggleEx('+i+')"></div><div class="ex-name">'+ex.name+'</div><div class="ex-sets">'+ex.sets+' \u00D7 '+ex.reps+'</div>'+movesHtml(ex)+(tags?'<div class="ex-tags">'+tags+'</div>':'')+trackerHtml+(isBodyweight?"":progressionHint(ex))+formHtml+'</div>';
 }
 
 function getLastLog(exName){
-var d=new Date(currentDate.getFullYear(),currentDate.getMonth(),currentDate.getDate(),12,0,0);
+var d=new Date(currentDate.getFullYear(),currentDate.getMonth(),currentDate.getDate(),12,0,0),neu=isP27(currentDate),old=[],firstOld=0;
 for(var i=1;i<=90;i++){
 d.setDate(d.getDate()-1);
+if(firstOld&&i-firstOld>28)break;
 try{
-var lg=JSON.parse(localStorage.getItem("tp-exlog-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate())||"{}");
-var rec=lg[exName];
-if(rec&&parseFloat(rec.w)>0){return{w:parseFloat(rec.w),r:parseInt(rec.r)||0,daysAgo:i};}
+var lg=JSON.parse(localStorage.getItem(exLogKey(d))||"{}"),pre=neu&&!isP27(d);
+// The old plan logged heavy and pump hip thrusts under one name, so seed each from the right end
+var rec=lg[pre&&exName===HT_LIGHT?HT_HEAVY:exName];
+if(!(rec&&parseFloat(rec.w)>0))continue;
+var o={w:parseFloat(rec.w),r:parseInt(rec.r)||0,sets:rec.sets||null,daysAgo:i};
+if(pre&&(exName===HT_HEAVY||exName===HT_LIGHT)){old.push(o);firstOld=firstOld||i;continue;}
+return o;
 }catch(e){}
 }
-return null;
+if(!old.length)return null;
+var hi=old.reduce(function(a,b){return b.w>a.w?b:a;}),lo=old.reduce(function(a,b){return b.w<a.w?b:a;});
+if(exName===HT_HEAVY)return hi;
+return lo.w<hi.w*0.85?lo:null;
+}
+// Ready to go up only when every completed set reached the top of the range (or the logged set did, if you logged by hand)
+function hitTopReps(last,ex){
+var top=repTop(ex.reps);if(!(top>0&&last.r>=top))return false;
+var done=(last.sets||[]).filter(function(x){return x.done;});
+return done.length<2||done.every(function(x){return parseFloat(x.w)>=last.w&&(parseInt(x.r)||0)>=top;});
 }
 function repTop(reps){var m=String(reps).match(/(\d+)\s*[^\d]*(\d+)?/);if(!m)return 0;return parseInt(m[2]||m[1])||0;}
 function progressionHint(ex){
@@ -437,7 +515,7 @@ if(!last)return"";
 var isDB=(ex.load||"").indexOf("DB")>=0||ex.name.indexOf("DB")>=0;
 var inc=isDB?1:2.5;
 var top=repTop(ex.reps);
-var hitTop=last.r>0&&top>0&&last.r>=top;
+var hitTop=hitTopReps(last,ex);
 var msg,col,bg;
 if(hitTop&&gHoldToday()){
 msg="\uD83C\uDFAF Target today: <b>"+last.w+" kg</b>. You hit "+last.w+" kg \u00D7 "+last.r+" last time, but recovery is low today: hold it and go up next session.";
@@ -505,7 +583,7 @@ if(ty.indexOf("race")>=0)return"";
 if(ty.indexOf("stride")>=0||ty.indexOf("opener")>=0||ty.indexOf("recovery")>=0||ty.indexOf("shakeout")>=0)txt="Freshness \u2014 keeping the legs awake without any training cost";
 else if(ty.indexOf("hill")>=0)txt="Hill strength \u00B7 note this loads quads more than flat running";
 else if(ty.indexOf("tempo")>=0||ty.indexOf("interval")>=0||ty.indexOf("speed")>=0||ty.indexOf("rehearsal")>=0||ty.indexOf("moderate")>=0)txt="Threshold work \u00B7 the cheapest way to hold fitness through a deficit";
-else if(ty.indexOf("long")>=0)txt="Aerobic endurance \u00B7 parked during the cut \u2014 returns in October";
+else if(ty.indexOf("long")>=0)txt="Endurance and impact tolerance \u00B7 keeps the door open for a half without race training";
 else txt="Aerobic base + fat oxidation \u2014 the leanness engine. Easy pace builds zero leg bulk";
 }
 if(!txt)return"";
@@ -516,7 +594,11 @@ function fuelTip(kind,r){
 var v=currentDate.getDate();
 function pick(a){return a[v%a.length];}
 var tip="",when="";
-if(kind==="str"){
+if(isP27(currentDate)){
+if(kind==="str"){when="60\u201390 min before lifting";tip="Your planned protein bar and banana. They\u2019re already in today\u2019s 1,850, so nothing extra is needed. After: your next planned meal.";}
+else if(r&&/long/i.test(r.type)){when="60 min before";tip="Toast + banana. That\u2019s what Saturday\u2019s extra calories are for. Carry water if it\u2019s warm. After: your normal breakfast.";}
+else if(r){when="optional";tip="Nothing extra for 30 easy minutes. Coffee or your usual breakfast is enough.";}
+}else if(kind==="str"){
 when="60\u201390 min before lifting";
 tip=pick([
 "Toast + peanut butter + banana \u2014 carbs power heavier hip thrust sets",
@@ -572,16 +654,16 @@ var last=getLastLog(ex.name);
 if(last){
 var isDB=(ex.load||"").indexOf("DB")>=0||ex.name.indexOf("DB")>=0;
 var top=repTop(ex.reps);
-if(last.r>0&&top>0&&last.r>=top)return gHoldToday()?last.w:Math.round((last.w+(isDB?1:2.5))*10)/10;
+if(hitTopReps(last,ex))return gHoldToday()?last.w:Math.round((last.w+(isDB?1:2.5))*10)/10;
 return last.w;
 }
 var m=String(ex.load||"").match(/(\d+(?:\.\d+)?)/);
 return m?parseFloat(m[1]):"";
 }
-function woIsBW(ex){return !ex.load||ex.load.toLowerCase().indexOf("bodyweight")>=0||["plank","bird dog","dead bug","banded","frog","nordic","clamshell"].some(function(k){return ex.name.toLowerCase().indexOf(k)>=0});}
+function woIsBW(ex){return !ex.load||ex.load.toLowerCase().indexOf("bodyweight")>=0||["plank","bird dog","dead bug","banded","frog","nordic","circuit","clamshell"].some(function(k){return ex.name.toLowerCase().indexOf(k)>=0});}
 function woRest(ex){
 var n=ex.name.toLowerCase();
-if(["warm","pump","burnout","frog","banded","clamshell","bridge"].some(function(k){return n.indexOf(k)>=0}))return 45;
+if(["warm","pump","burnout","circuit","frog","banded","clamshell","bridge"].some(function(k){return n.indexOf(k)>=0}))return 45;
 if(["raise","fly","face","kickback","donkey","crunch","abductor","pallof"].some(function(k){return n.indexOf(k)>=0}))return 60;
 return 90;
 }
@@ -642,7 +724,7 @@ bars+='<div style="flex:1;height:4px;border-radius:2px;background:'+c+'"></div>'
 var last=bw?null:getLastLog(ex.name);
 var hint="";
 if(!bw&&last){
-var top=repTop(ex.reps),up=last.r>0&&top>0&&last.r>=top,hold=up&&gHoldToday();if(hold)up=false;
+var top=repTop(ex.reps),up=hitTopReps(last,ex),hold=up&&gHoldToday();if(hold)up=false;
 hint='<div style="background:'+(up?"rgba(45,106,79,0.1)":"rgba(107,91,138,0.08)")+';border-radius:8px;padding:8px 11px;margin-bottom:12px;font-size:12px;color:'+(up?"#2D6A4F":"#6B5B8A")+'">\uD83C\uDFAF Target: <b>'+tw+' kg</b> \u2014 last time '+last.w+' kg'+(last.r?' \u00D7 '+last.r:'')+(up?'. Time to go up.':hold?'. Recovery is low today: hold it.':'. Chase '+(top||'more')+' clean reps.')+'</div>';
 }
 var rows="";
@@ -670,6 +752,7 @@ ov.innerHTML='<div style="max-width:520px;margin:0 auto;padding:16px;padding-bot
 +'<div style="font-size:19px;font-weight:800;color:#3D2E4A;line-height:1.25;margin-bottom:2px">'+ex.name+'</div>'
 +'<div style="font-size:12px;color:#7A6B8A;margin-bottom:10px">'+ex.sets+' \u00D7 '+ex.reps+(ex.tempo?' \u00B7 '+ex.tempo:'')+'</div>'
 +(ex.note?'<div style="font-size:11px;color:#A898B0;font-style:italic;margin-bottom:10px">'+ex.note+'</div>':'')
++movesHtml(ex)
 +hint
 +rows
 +'<div id="wo-rest" style="display:'+(wo.restEnd>Date.now()?"flex":"none")+';align-items:center;justify-content:space-between;background:rgba(107,91,138,0.1);border-radius:10px;padding:12px 14px;margin:12px 0"><div><div style="font-size:10px;color:#6B5B8A;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Rest</div><div id="wo-rest-num" style="font-size:26px;font-weight:800;color:#6B5B8A">\u2013</div></div><button onclick="woSkipRest()" style="background:rgba(255,255,255,0.6);border:0.5px solid rgba(107,91,138,0.3);border-radius:9px;padding:9px 16px;font-size:12px;font-weight:600;color:#6B5B8A;-webkit-appearance:none">Skip \u25B6</button></div>'
@@ -723,16 +806,37 @@ var noteHtml=r.note?'<div class="run-note">'+r.note+'</div>':"";
 var icon=isRace?"\uD83C\uDFC1":"\uD83C\uDFC3\u200D\u2640\uFE0F";
 return '<div class="run-card '+(isRace?"race":"normal")+'"><div class="run-header"><div class="run-icon-chip '+(isRace?"race":"normal")+'">'+icon+'</div><div class="run-title-wrap"><div class="run-type '+(isRace?"race":"normal")+'">'+r.type+'</div>'
   +subHtml
-  +'</div><div class="run-km">'+r.km+' km</div></div>'+sessionWhy("run",r)+fuelTip("run",r)+'<div class="run-stats"><div class="run-stat"><div class="run-label">Pace</div><div class="run-value">'+r.pace+'</div></div><div class="run-stat"><div class="run-label">Zone</div><div class="run-value">'+r.int+'</div></div></div>'
+  +'</div><div class="run-km">'+(r.min||r.km+' km')+'</div></div>'+sessionWhy("run",r)+fuelTip("run",r)+'<div class="run-stats"><div class="run-stat"><div class="run-label">Pace</div><div class="run-value">'+r.pace+'</div></div><div class="run-stat"><div class="run-label">Zone</div><div class="run-value">'+r.int+'</div></div></div>'
   +noteHtml
   +'<div class="run-check-row" onclick="toggleRun()"><div class="run-check-box" id="run-check"></div><div class="run-check-label" id="run-label">Mark run complete</div></div>'
   +(isRace?"":moveBtn("run",r.type))
   +'</div>';
 }
 
-function renderStrength(s){if(!s)return"";var _wi=_woReg.length;_woReg.push(s);return'<div class="strength-card"><div class="strength-header"><div class="str-icon-chip">\uD83D\uDCAA</div><div class="str-title-wrap"><div class="strength-name">'+(s.name)+'</div></div><div class="str-dur-pill">'+(s.duration)+'</div></div>'+fuelTip("str",null)+renderWhy(s)+'<button onclick="startWorkout('+_wi+')" style="width:100%;background:#6B5B8A;border:none;border-radius:11px;padding:12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:12px;-webkit-appearance:none">\u25B6 Start workout</button><div style="display:flex;flex-direction:column;gap:3px">'+(s.exercises.map((e,i)=>renderExercise(e,i)).join(""))+'<div class="run-check-row" onclick="toggleStrength()"><div class="run-check-box" id="str-check"></div><div class="run-check-label" id="str-label">Mark session complete</div></div></div>'+(moveBtn("str","Strength session"))+'</div>'+renderTreadmill()}
+function renderStrength(s){if(!s)return"";var _wi=_woReg.length;_woReg.push(s);return'<div class="strength-card"><div class="strength-header"><div class="str-icon-chip">\uD83D\uDCAA</div><div class="str-title-wrap"><div class="strength-name">'+(s.name)+'</div>'+(s.flexible?'<div class="strength-dur">Flexible: a bonus, not a must</div>':'')+'</div><div class="str-dur-pill">'+(s.duration)+'</div></div>'+fuelTip("str",null)+renderWhy(s)+'<button onclick="startWorkout('+_wi+')" style="width:100%;background:#6B5B8A;border:none;border-radius:11px;padding:12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:12px;-webkit-appearance:none">\u25B6 Start workout</button><div style="display:flex;flex-direction:column;gap:3px">'+(s.exercises.map((e,i)=>renderExercise(e,i)).join(""))+'<div class="run-check-row" onclick="toggleStrength()"><div class="run-check-box" id="str-check"></div><div class="run-check-label" id="str-label">Mark session complete</div></div></div>'+(moveBtn("str","Strength session"))+'</div>'+renderTreadmill(s)}
 var _whyN=0;
 const WHY={
+"Glutes, heavy":{teaser:"Your anchor session. Heavy hip thrusts tell your body to keep its glutes while the fat comes off.",rows:[
+["Hip thrust","Glute max","Heavy loading is the main signal to keep muscle in a deficit."],
+["Dumbbell RDL","Glutes, stretched","Works the glutes at long length, which hip thrusts don\u2019t."],
+["Abductor + kickback","Side and upper glute","Direct work for the side glutes, which thrusts and squats barely train."]],
+signal:"The Monday hip thrust. Holding it is success. Two drops in a row means recovery needs help, and Coach will flag it."},
+"Upper body + arms":{teaser:"Keeps your upper body toned, with a light arm circuit to finish.",rows:[
+["Pulldown + row","Back","Shape and posture. A stronger back makes the waist read smaller."],
+["Bench + shoulder press","Chest and shoulders","Enough to hold muscle, not enough to bulk."],
+["Arm circuit","Arms and shoulders","Light, high-rep work for firmness. The deficit is what makes it show."]],
+signal:"Rows and presses holding steady week to week."},
+"Glutes, stretch + side":{teaser:"The second glute day: deep stretch, one leg at a time, and side glutes.",rows:[
+["45\u00B0 hip extension","Glutes, stretched","Loads the bottom of the movement without loading your quads."],
+["Single-leg thrust + step-up","Glutes, each side","Evens out left and right. Step-ups add a little leg strength at a low dose."],
+["Hamstring curl","Hamstrings","Two sets to support your knees for running."],
+["Abductor","Side glute","Your second direct side-glute session of the week."]],
+signal:"Clean reps with level hips. If this feels flat, shorten Wednesday\u2019s run."},
+"Upper + light glutes":{teaser:"A top-up. Useful when you\u2019re fresh, fine to miss when you\u2019re not.",rows:[
+["Light hip thrust","Glute max","A third easy touch, kept light so Saturday\u2019s legs are fresh."],
+["Row + incline press","Upper body","The second upper-body dose of the week."],
+["Arm circuit","Triceps and rear shoulders","The half Tuesday doesn\u2019t cover."]],
+signal:"Whether Monday stays strong. If it dips, this is the session to drop."},
 "Heavy Glute + Push":{
   teaser:"Builds the shelf \u2014 glute max thickness plus the upper-glute cap that creates the round top.",
   rows:[
@@ -794,7 +898,10 @@ return '<div style="background:linear-gradient(135deg,rgba(196,96,122,0.07),rgba
   +'</div></div>';
 }
 
-function renderTreadmill(){var b=getBlock(currentDate),bid=b?b.id:"",cut=bid==="p1"&&currentDate>=parseLocal("2026-11-02")&&!isDeloadWk(currentDate),opt=bid==="p2";var head=cut?'\uD83E\uDE9C StairMaster 30 min <span style="font-weight:600;color:#C7A86A">or</span> \uD83D\uDEB6\u200D\u2640\uFE0F Incline Walk 40 min':'\uD83E\uDE9C StairMaster 20 min <span style="font-weight:600;color:#C7A86A">or</span> \uD83D\uDEB6\u200D\u2640\uFE0F Incline Walk 30 min';var base='StairMaster is the default \u2014 glute-biased and easy on the calves. Incline walk is the backup (it does load calves, so keep it occasional). Don\'t hold the rails \u2014 strong glute drive throughout.';var note=cut?'Longer through the cut: this is where the extra burn comes from, not from eating less. '+base:opt?'Optional through the move. Take it if you have the time and energy, skip it without guilt. '+base:base;return'<div class="treadmill-card"><div class="treadmill-left"><div class="treadmill-header" style="white-space:normal">'+head+'</div><span class="treadmill-spec">Stairs steady moderate \u00B7 Walk 10\u201312% @ 5.5\u20136.5 km/h</span><div class="treadmill-note">'+note+'</div></div><div class="run-check-row" style="margin:0;padding:0;border:none;flex-shrink:0" onclick="toggleTreadmill()"><div class="run-check-box" id="tm-check"></div><div class="run-check-label" id="tm-label" style="font-size:12px">Done</div></div></div>'}
+function renderTreadmill(s){
+if(isP27(currentDate)){var ef=(s&&s.stairs)||"Easy";
+return'<div class="treadmill-card"><div class="treadmill-left"><div class="treadmill-header">\uD83E\uDE9C StairMaster 20 min</div><span class="treadmill-spec">'+ef+' pace</span><div class="treadmill-note">'+(ef==="Moderate"?"A step up from easy: short sentences, not gasping.":"You should be able to talk in full sentences.")+' After weights, never before. Stand tall and don\u2019t lean on the rails. Machine taken? 30 min incline walk.</div></div><div class="run-check-row" style="margin:0;padding:0;border:none;flex-shrink:0" onclick="toggleTreadmill()"><div class="run-check-box" id="tm-check"></div><div class="run-check-label" id="tm-label" style="font-size:12px">Done</div></div></div>';}
+var b=getBlock(currentDate),bid=b?b.id:"",cut=bid==="p1"&&currentDate>=parseLocal("2026-11-02")&&!isDeloadWk(currentDate),opt=bid==="p2";var head=cut?'\uD83E\uDE9C StairMaster 30 min <span style="font-weight:600;color:#C7A86A">or</span> \uD83D\uDEB6\u200D\u2640\uFE0F Incline Walk 40 min':'\uD83E\uDE9C StairMaster 20 min <span style="font-weight:600;color:#C7A86A">or</span> \uD83D\uDEB6\u200D\u2640\uFE0F Incline Walk 30 min';var base='StairMaster is the default \u2014 glute-biased and easy on the calves. Incline walk is the backup (it does load calves, so keep it occasional). Don\'t hold the rails \u2014 strong glute drive throughout.';var note=cut?'Longer through the cut: this is where the extra burn comes from, not from eating less. '+base:opt?'Optional through the move. Take it if you have the time and energy, skip it without guilt. '+base:base;return'<div class="treadmill-card"><div class="treadmill-left"><div class="treadmill-header" style="white-space:normal">'+head+'</div><span class="treadmill-spec">Stairs steady moderate \u00B7 Walk 10\u201312% @ 5.5\u20136.5 km/h</span><div class="treadmill-note">'+note+'</div></div><div class="run-check-row" style="margin:0;padding:0;border:none;flex-shrink:0" onclick="toggleTreadmill()"><div class="run-check-box" id="tm-check"></div><div class="run-check-label" id="tm-label" style="font-size:12px">Done</div></div></div>'}
 
 let currentDate=new Date();currentDate=new Date(currentDate.getFullYear(),currentDate.getMonth(),currentDate.getDate(),12,0,0);
 const $=id=>document.getElementById(id);
@@ -808,7 +915,7 @@ function renderDashboardClassic(){
 const today=new Date();const todayNorm=new Date(today.getFullYear(),today.getMonth(),today.getDate(),12,0,0);
 const block=getBlock(todayNorm);let dhtml="";
 if(block){const weekInBlock=getWeek(todayNorm,block);const pct=Math.min(Math.round((weekInBlock/block.weeks)*100),100);dhtml+='<div class="dash-section"><div class="dash-title">Current Block</div><div class="block-name" style="color:'+(block.color)+';font-size:15px">'+(block.name)+'</div><div class="progress-text">Week '+(weekInBlock)+' of '+(block.weeks)+' \u2022 '+(block.weeklyKm)+' km/week</div><div class="progress-wrap"><div class="progress-bar" style="width:'+(pct)+'%;background:'+(block.color)+'"></div></div></div>'}
-const races=[{name:"The push \u00B7 8 Dec",date:new Date(2026,11,8,12,0,0),goal:"18,000 steps a day, same food",dist:"Cut to 3 Jan"},{name:"Fly to NYC \u00B7 8 Jan",date:new Date(2027,0,8,12,0,0),goal:"Cut to 3 Jan, maintenance from 4 Jan",dist:"Arrive rested"},{name:"City2Surf 2027",date:new Date(2027,7,8,12,0,0),goal:"sub-70 min",dist:"14.4 km"}];
+const races=[{name:"Three-week check",date:new Date(2027,0,18,12,0,0),goal:"Review your weekly average",dist:"Coach tab"}];
 const nextRace=races.find(r=>r.date>todayNorm);
 if(nextRace){const daysUntil=Math.ceil((nextRace.date-todayNorm)/(864e5));dhtml+='<div class="dash-section">'+compactCard({grad:"#C4607A,#A04060",eyebrow:"Counting down to",title:nextRace.name,note:nextRace.goal+' \u00B7 '+nextRace.dist,count:daysUntil,countLabel:daysUntil===1?"day to go":"days to go",mb:0})+'</div>'}
 const monday=new Date(todayNorm);const dow=monday.getDay();const diff=dow===0?6:dow-1;monday.setDate(monday.getDate()-diff);
@@ -976,8 +1083,8 @@ movedIn.forEach(item=>{if(seenTypes[item.type])return;seenTypes[item.type]=true;
 html+=renderBridalArms();
 
 if(plan.notes&&plan.notes.length){html+='<div class="notes-card"><div class="notes-title">\uD83D\uDCDD Notes</div>'+plan.notes.map(function(n){return'<div class="notes-text">'+n+'</div>';}).join('')+'</div>';}
-if(!plan.run&&!plan.str&&!plan.other&&!plan.spin&&(!plan.notes||!plan.notes.length)&&!movedIn.length){if(plan.block){html+='<div class="rest-card"><div class="rest-icon">\uD83D\uDE34</div><div class="rest-title">Rest Day</div><div class="rest-sub">Recovery is training. Foam roll, stretch, eat well.</div></div>'}else{html+='<div class="rest-card"><div class="rest-title">'+(plan.message||"No training scheduled.")+'</div><div class="rest-sub">Navigate to Apr 2026 \u2013 Aug 2027</div></div>'}}
-$("content").innerHTML=html+(renderAddedSessions()||"")+('<button class="add-session-btn" onclick="showAddSessionModal()">\uFF0B Add a session</button>')+'<div class="steps-card"><div class="steps-left"><div class="steps-header">\uD83D\uDC5F Daily Steps</div><div class="steps-target">Target: '+stepTarget()+'</div><div class="steps-target" id="phone-steps-line" style="display:none;margin-top:2px"></div></div><div class="run-check-row" style="margin:0;padding:0;border:none;flex-shrink:0" onclick="toggleSteps()"><div class="run-check-box" id="steps-check"></div><div class="run-check-label" id="steps-label">Hit '+stepTarget()+'</div></div></div><div class="steps-card" style="background:rgba(107,150,190,0.06);border-color:rgba(107,150,190,0.18)"><div class="steps-left"><div class="steps-header" style="color:#4A7A9E">\uD83D\uDCA7 Water</div><div class="steps-target">Target: 2L today</div></div><div class="run-check-row" onclick="toggleWater()"><div class="run-check-box" id="water-check"></div><div class="run-check-label" id="water-label">Hit 2L+ water</div></div>';
+if(!plan.run&&!plan.str&&!plan.other&&!plan.spin&&(!plan.notes||!plan.notes.length)&&!movedIn.length){if(plan.block){html+='<div class="rest-card"><div class="rest-icon">\uD83D\uDE34</div><div class="rest-title">Rest Day</div><div class="rest-sub">Recovery is training. Foam roll, stretch, eat well.</div></div>'}else{html+='<div class="rest-card"><div class="rest-title">'+(plan.message||"No training scheduled.")+'</div><div class="rest-sub">Navigate to Apr 2026 \u2013 Dec 2027</div></div>'}}
+$("content").innerHTML=html+(renderAddedSessions()||"")+('<button class="add-session-btn" onclick="showAddSessionModal()">\uFF0B Add a session</button>')+'<div class="steps-card"><div class="steps-left"><div class="steps-header">\uD83D\uDC5F Daily Steps</div><div class="steps-target">Target: '+stepTarget()+'</div><div class="steps-target" id="phone-steps-line" style="display:none;margin-top:2px"></div></div>'+(isP27(currentDate)&&!gTargetNum(currentDate)?"":'<div class="run-check-row" style="margin:0;padding:0;border:none;flex-shrink:0" onclick="toggleSteps()"><div class="run-check-box" id="steps-check"></div><div class="run-check-label" id="steps-label">Hit '+stepTarget()+'</div></div>')+'</div><div class="steps-card" style="background:rgba(107,150,190,0.06);border-color:rgba(107,150,190,0.18)"><div class="steps-left"><div class="steps-header" style="color:#4A7A9E">\uD83D\uDCA7 Water</div><div class="steps-target">Target: 2L today</div></div><div class="run-check-row" onclick="toggleWater()"><div class="run-check-box" id="water-check"></div><div class="run-check-label" id="water-label">Hit 2L+ water</div></div>';
 function restoreSteps(){var s=getState();var ch=$("steps-check"),lb=$("steps-label");if(!ch)return;if(s.steps){ch.classList.add("done");lb.classList.add("done");lb.textContent=stepTarget()+" \u2713"+(s.stepsPhone?" (phone)":"");}}
 function restoreWater(){var s=getState();var ch=$("water-check"),lb=$("water-label");if(!ch)return;if(s.water){ch.classList.add("done");lb.classList.add("done");lb.textContent="2L+ water \u2713";}}
 setTimeout(function(){
@@ -993,7 +1100,7 @@ $("goToday").onclick=()=>{const n=new Date();currentDate=new Date(n.getFullYear(
 $("goHome").onclick=()=>{viewMode="home";render();setActiveTab("goHome");window.scrollTo({top:0,behavior:"smooth"})};
 $("goCoach").onclick=()=>{viewMode="coach";render();setActiveTab("goCoach");window.scrollTo({top:0,behavior:"smooth"})};
 $("goHealth").onclick=()=>goHealthTab();
-const RACES2=[{name:"May 3 HM",date:new Date(2026,4,3,12,0,0)},{name:"City2Surf",date:new Date(2026,7,9,12,0,0)},{name:"A-Race HM",date:new Date(2026,9,25,12,0,0)},{name:"C2S 2027",date:new Date(2027,7,8,12,0,0)}];
+const RACES2=[{name:"May 3 HM",date:new Date(2026,4,3,12,0,0)},{name:"City2Surf",date:new Date(2026,7,9,12,0,0)},{name:"A-Race HM",date:new Date(2026,9,25,12,0,0)}];
 function getNextRace(){const n=new Date();const nn=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12,0,0);return RACES2.find(r=>r.date>=nn)||RACES2[RACES2.length-1]}setActiveTab("goHome");
 
 function dateKey(d){return"tp-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
@@ -1006,7 +1113,7 @@ function savePil(done){const s=getState();s.pil=done;setState(s)}
 function restoreChecks(){
 const s=getState();
 Object.keys(s.ex).forEach(i=>{const el=$("ex-"+i);if(el&&s.ex[i]){el.querySelector(".ex-check").classList.add("done");el.classList.add("checked")}});
-const pairs=[["run-check","run-label","Run complete \u2713"],["str-check","str-label","Session complete \u2713"],["pil-check","pil-label","Pilates complete \u2713"],["tm-check","tm-label","Treadmill complete \u2713"],["steps-check","steps-label",stepTarget()+" \u2713"],["spin-check","spin-label","Spin complete \u2713"],["water-check","water-label","2L+ water hit \u2713"],["ba-check","ba-label","Gabby George Arms complete \u2713"]];
+const pairs=[["run-check","run-label","Run complete \u2713"],["str-check","str-label","Session complete \u2713"],["pil-check","pil-label","Pilates complete \u2713"],["tm-check","tm-label","StairMaster done \u2713"],["steps-check","steps-label",stepTarget()+" \u2713"],["spin-check","spin-label","Spin complete \u2713"],["water-check","water-label","2L+ water hit \u2713"],["ba-check","ba-label","Gabby George Arms complete \u2713"]];
 const stateKeys=["run","str","pil","tm","steps","spin","water","ba"];
 pairs.forEach(([ck,cl,text],i)=>{const ch=$(ck),lb=$(cl);if(ch&&s[stateKeys[i]]){ch.classList.add("done");if(lb){lb.classList.add("done");lb.textContent=text}}});
 checkPerfectDay();
@@ -1020,7 +1127,8 @@ function getNeededForDay(d,st){
   const mOut=getMovedOut(d);
   const mIn=getMovedIn(d);
   const needRun=(!!plan.run&&!mOut.includes('run'))||mIn.some(x=>x.type==='run');
-  const needStr=(!!plan.str&&!mOut.includes('str'))||mIn.some(x=>x.type==='str');
+  const flexIn=x=>x.originY!==undefined&&getPlan(new Date(x.originY,x.originM,x.originD,12,0,0)).strOptional;
+  const needStr=(!!plan.str&&!mOut.includes('str')&&(!plan.strOptional||!!st.str))||mIn.some(x=>x.type==='str'&&(!flexIn(x)||!!st.str));
   const needSpin=(!!plan.spin&&!mOut.includes('spin'))||mIn.some(x=>x.type==='spin');
   const needPil=(!!(plan.other&&plan.other.toLowerCase().includes('pilates'))&&!mOut.includes('pilates'))||mIn.some(x=>x.type==='pilates');
   const needed=[];
@@ -1029,12 +1137,12 @@ function getNeededForDay(d,st){
   if(needSpin)needed.push(!!st.spin);
   if(needPil)needed.push(!!st.pil);
   if(ggArmsActive(d))needed.push(!!st.ba);
-  needed.push(!!st.steps);needed.push(!!st.water);
+  if(!isP27(d)||gTargetNum(d))needed.push(!!st.steps);needed.push(!!st.water);
   return needed;
 }
 function isPerfectDay(){
   const needed=getNeededForDay(currentDate,getState());
-  return needed.length>=3&&needed.every(v=>v===true);
+  return needed.length>=(isP27(currentDate)?1:3)&&needed.every(v=>v===true);
 }
 function checkPerfectDay(){
   const allDone=isPerfectDay();
@@ -1052,7 +1160,7 @@ function toggleEx(i){const el=$("ex-"+i);const ch=el.querySelector(".ex-check");
 function toggleRun(){const ch=$("run-check"),lb=$("run-label");if(!ch)return;const done=ch.classList.toggle("done");lb.classList.toggle("done",done);lb.textContent=done?"Run complete \u2713":"Mark run complete";saveRun(done);checkPerfectDay()}
 function toggleStrength(){const ch=$("str-check"),lb=$("str-label");if(!ch)return;const done=ch.classList.toggle("done");lb.classList.toggle("done",done);lb.textContent=done?"Session complete \u2713":"Mark session complete";saveStr(done);checkPerfectDay()}
 function togglePilates(){const ch=$("pil-check"),lb=$("pil-label");if(!ch)return;const done=ch.classList.toggle("done");lb.classList.toggle("done",done);lb.textContent=done?"Pilates complete \u2713":"Mark Pilates complete";savePil(done);checkPerfectDay()}
-function toggleTreadmill(){const ch=$("tm-check"),lb=$("tm-label");if(!ch)return;const done=ch.classList.toggle("done");lb.classList.toggle("done",done);lb.textContent=done?"Treadmill complete \u2713":"Mark treadmill complete";const s=getState();s.tm=done;setState(s);checkPerfectDay()}
+function toggleTreadmill(){const ch=$("tm-check"),lb=$("tm-label");if(!ch)return;const done=ch.classList.toggle("done");lb.classList.toggle("done",done);lb.textContent=done?"StairMaster done \u2713":"Done";const s=getState();s.tm=done;setState(s);checkPerfectDay()}
 function toggleSteps(){const ch=$("steps-check"),lb=$("steps-label");if(!ch)return;const done=ch.classList.toggle("done");lb.classList.toggle("done",done);lb.textContent=done?stepTarget()+" \u2713":"Hit "+stepTarget();const s=getState();s.steps=done;setState(s);checkPerfectDay()}
 function toggleSpin(){const ch=$("spin-check"),lb=$("spin-label");if(!ch)return;const done=ch.classList.toggle("done");lb.classList.toggle("done",done);lb.textContent=done?"Spin complete \u2713":"Mark spin complete";const s=getState();s.spin=done;setState(s);checkPerfectDay()}
 function toggleWater(){const ch=$("water-check"),lb=$("water-label");if(!ch)return;const done=ch.classList.toggle("done");lb.classList.toggle("done",done);lb.textContent=done?"2L+ water hit \u2713":"Hit 2L+ water";const s=getState();s.water=done;setState(s);checkPerfectDay()}
@@ -1099,8 +1207,8 @@ function addedSessionsKey(d){return"tp-added-"+d.getFullYear()+"-"+(d.getMonth()
 function getAddedSessions(d){try{return JSON.parse(localStorage.getItem(addedSessionsKey(d))||"[]")}catch(e){return[]}}
 function saveAddedSession(type){try{const added=getAddedSessions(currentDate);added.push({type});localStorage.setItem(addedSessionsKey(currentDate),JSON.stringify(added))}catch(e){}closeMoveModal();showToast("\u2705 Session added");render()}
 function removeAddedSession(i){try{const added=getAddedSessions(currentDate);added.splice(i,1);localStorage.setItem(addedSessionsKey(currentDate),JSON.stringify(added))}catch(e){}render()}
-function showAddSessionModal(){const ov=document.createElement("div");ov.className="move-overlay";ov.id="moveOverlay";const p=phase(getBlock(currentDate)?getBlock(currentDate).id:"block1");ov.innerHTML='<div class="move-modal" style="max-height:85vh;overflow-y:auto"><div class="move-modal-title">Add a Session</div><div class="move-modal-sub">Pick what to add to today</div><div class="add-option" onclick="saveAddedSession(\'strA\')">\uD83D\uDCAA Strength A \u2014 Heavy Glute + Push<div class="add-option-sub">Hip thrust, abductor, kickback, bench, shoulder press</div></div><div class="add-option" onclick="saveAddedSession(\'strB\')">\uD83D\uDCAA Strength B \u2014 Glute Width + Pull<div class="add-option-sub">Clamshells, single-leg thrust, abductor, lat pulldown, row</div></div><div class="add-option" onclick="saveAddedSession(\'strC\')">\uD83D\uDCAA Strength C \u2014 Glute Pump + Delts<div class="add-option-sub">Hip thrust, donkey kick, lateral raise, rear delt</div></div><div class="add-option" onclick="saveAddedSession(\'strD\')">\uD83D\uDCAA Strength D \u2014 Glute Pump (optional)<div class="add-option-sub">Hip thrust, kickback, abductor burnout, lateral raise</div></div><div class="add-option" onclick="saveAddedSession(\'easyRun\')">\uD83C\uDFC3\u200d\u2640\uFE0F Easy Run<div class="add-option-sub">5\u20136 km @ 5:50\u20136:10/km, Zone 2</div></div><div class="add-option" onclick="saveAddedSession(\'longRun\')">\uD83C\uDFC3\u200d\u2640\uFE0F Long Run<div class="add-option-sub">14+ km @ 5:50\u20136:15/km, Zone 2</div></div><div class="add-option" onclick="saveAddedSession(\'spin\')">\uD83D\uDEB4\u200d\u2640\uFE0F Spin Class<div class="add-option-sub">45 min, Zone 2 cardio</div></div><div class="add-option" onclick="saveAddedSession(\'pilates\')">\uD83E\uDDD8\u200d\u2640\uFE0F Pilates<div class="add-option-sub">Flexibility + core session</div></div><div class="add-option" onclick="saveAddedSession(\'treadmill\')">\uD83E\uDE9C StairMaster / Incline<div class="add-option-sub">20 min stairs (default) or 30 min incline walk</div></div><div class="move-cancel" onclick="closeMoveModal()">Cancel</div></div>';document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)closeMoveModal()}}
-function renderAddedSessions(){const added=getAddedSessions(currentDate);const p=phase(getBlock(currentDate)?getBlock(currentDate).id:"block1");let html="";added.forEach((item,i)=>{const badge='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div style="font-size:10px;color:#6B5B8A;font-weight:600;padding:3px 8px;background:rgba(107,91,138,0.1);border-radius:4px;display:inline-block">\uFF0B Added</div><button onclick="removeAddedSession('+(i)+')" style="background:none;border:none;font-size:11px;color:#C4607A;cursor:pointer;padding:4px 8px">Remove</button></div>';if(item.type==="strA")html+=badge+renderStrength(SA(p));else if(item.type==="strB")html+=badge+renderStrength(SB(p));else if(item.type==="strC")html+=badge+renderStrength(SC(p));else if(item.type==="strD")html+=badge+renderStrength(SD(p));else if(item.type==="easyRun")html+=badge+renderRun({type:"Easy run (added)",km:"5\u20136",pace:"5:50\u20136:10/km",int:"Zone 2",note:""});else if(item.type==="longRun")html+=badge+renderRun({type:"Long run (added)",km:"14",pace:"5:50\u20136:15/km",int:"Zone 2",note:""});else if(item.type==="spin")html+=badge+'<div class="spin-card"><div class="spin-left"><div class="spin-header">\uD83D\uDEB4\u200d\u2640\uFE0F Spin Class</div><div class="spin-detail">45 min \u00B7 Zone 2.</div></div></div>';else if(item.type==="pilates")html+=badge+'<div class="other-card pilates"><div class="other-label pilates">\uD83E\uDDD8\u200d\u2640\uFE0F Pilates</div><div class="other-text pilates">Added session</div></div>';else if(item.type==="treadmill")html+=badge+renderTreadmill();});return html}
+function showAddSessionModal(){const ov=document.createElement("div");ov.className="move-overlay";ov.id="moveOverlay";const p=phase(getBlock(currentDate)?getBlock(currentDate).id:"block1");ov.innerHTML='<div class="move-modal" style="max-height:85vh;overflow-y:auto"><div class="move-modal-title">Add a Session</div><div class="move-modal-sub">Pick what to add to today</div><div class="add-option" onclick="saveAddedSession(\'strA\')">\uD83D\uDCAA Strength A \u2014 Glutes, heavy<div class="add-option-sub">Hip thrust, RDL, abductor, kickback</div></div><div class="add-option" onclick="saveAddedSession(\'strB\')">\uD83D\uDCAA Strength B \u2014 Upper body + arms<div class="add-option-sub">Pulldown, bench, row, shoulder press, arm circuit</div></div><div class="add-option" onclick="saveAddedSession(\'strC\')">\uD83D\uDCAA Strength C \u2014 Glutes, stretch + side<div class="add-option-sub">Hip extension, single-leg thrust, step-up, abductor</div></div><div class="add-option" onclick="saveAddedSession(\'strD\')">\uD83D\uDCAA Strength D \u2014 Upper + light glutes<div class="add-option-sub">Light hip thrust, row, incline press, arm circuit</div></div><div class="add-option" onclick="saveAddedSession(\'easyRun\')">\uD83C\uDFC3\u200d\u2640\uFE0F Easy Run<div class="add-option-sub">30 min, conversational</div></div><div class="add-option" onclick="saveAddedSession(\'longRun\')">\uD83C\uDFC3\u200d\u2640\uFE0F Long Run<div class="add-option-sub">45\u201375 min, conversational</div></div><div class="add-option" onclick="saveAddedSession(\'spin\')">\uD83D\uDEB4\u200d\u2640\uFE0F Spin Class<div class="add-option-sub">45 min, Zone 2 cardio</div></div><div class="add-option" onclick="saveAddedSession(\'pilates\')">\uD83E\uDDD8\u200d\u2640\uFE0F Pilates<div class="add-option-sub">Flexibility + core session</div></div><div class="add-option" onclick="saveAddedSession(\'treadmill\')">\uD83E\uDE9C StairMaster / Incline<div class="add-option-sub">20 min stairs, or 30 min incline walk</div></div><div class="move-cancel" onclick="closeMoveModal()">Cancel</div></div>';document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)closeMoveModal()}}
+function renderAddedSessions(){const added=getAddedSessions(currentDate);const p=phase(getBlock(currentDate)?getBlock(currentDate).id:"block1");let html="";added.forEach((item,i)=>{const badge='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div style="font-size:10px;color:#6B5B8A;font-weight:600;padding:3px 8px;background:rgba(107,91,138,0.1);border-radius:4px;display:inline-block">\uFF0B Added</div><button onclick="removeAddedSession('+(i)+')" style="background:none;border:none;font-size:11px;color:#C4607A;cursor:pointer;padding:4px 8px">Remove</button></div>';if(item.type==="strA")html+=badge+renderStrength(strFor("A",p));else if(item.type==="strB")html+=badge+renderStrength(strFor("B",p));else if(item.type==="strC")html+=badge+renderStrength(strFor("C",p));else if(item.type==="strD")html+=badge+renderStrength(strFor("D",p));else if(item.type==="easyRun")html+=badge+renderRun({type:"Easy run (added)",km:"5\u20136",pace:"5:50\u20136:10/km",int:"Zone 2",note:""});else if(item.type==="longRun")html+=badge+renderRun({type:"Long run (added)",km:"14",min:isP27(currentDate)?longRunMin(p27Week(currentDate))+" min":null,pace:"5:50\u20136:15/km",int:"Zone 2",note:""});else if(item.type==="spin")html+=badge+'<div class="spin-card"><div class="spin-left"><div class="spin-header">\uD83D\uDEB4\u200d\u2640\uFE0F Spin Class</div><div class="spin-detail">45 min \u00B7 Zone 2.</div></div></div>';else if(item.type==="pilates")html+=badge+'<div class="other-card pilates"><div class="other-label pilates">\uD83E\uDDD8\u200d\u2640\uFE0F Pilates</div><div class="other-text pilates">Added session</div></div>';else if(item.type==="treadmill")html+=badge+renderTreadmill();});return html}
 
 function waistKey(d){return"tp-waist-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function getMondayOf(d){const day=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0);const dow=day.getDay();const diff=dow===0?6:dow-1;day.setDate(day.getDate()-diff);return day}
@@ -1279,26 +1387,19 @@ function coachPhasePanel(){
   }
   function card(grad,eyebrow,title,chips,note,count,countLabel){return compactCard({grad:grad,eyebrow:eyebrow,title:title,chips:chips,note:note,count:count,countLabel:countLabel});}
   var KCAL_CUT="1,700 / 1,600 kcal",PROT="Protein 150g+";
+  if(isP27(c))return phasePanel27(bid,b,c,daysTo,card,stepsChip);
   if(bid==="p1"){
-    var dl=isDeloadWk(currentDate),push=c>=parseLocal("2026-12-08"),n=push?daysTo("2027-01-04"):daysTo("2026-12-08");
+    var dl=isDeloadWk(currentDate),push=c>=parseLocal("2026-12-08"),n=push?daysTo("2026-12-28"):daysTo("2026-12-08");
     if(isXmas(c))return card('#C4607A,#A04060','Phase 1 \u00B7 Christmas','Maintenance to 26\u00A0Dec',
       ["2,100 / 2,000 kcal","Sessions as planned","25 Dec run optional",stepsChip()],
-      'Next: back on the cut 27 Dec',n,n===1?'day of cut left':'days of cut left')+weeklyRateCard();
-    if(push)return card('#C4607A,#A04060','Phase 1 \u00B7 the push','Through to 3\u00A0Jan',
+      'Next: your new plan from 28 Dec',n,n===1?'day to go':'days to go')+weeklyRateCard();
+    if(push)return card('#C4607A,#A04060','Phase 1 \u00B7 the push','Finishes 27\u00A0Dec',
       [KCAL_CUT,PROT,"Gym Mon Tue Thu","Runs Wed Fri Sun","Sat cardio",stepsChip()],
-      'Next: maintenance 24\u201326 Dec \u00B7 the move from 4 Jan',n,n===1?'day to go':'days to go')+weeklyRateCard();
+      'Next: your new plan from 28 Dec',n,n===1?'day to go':'days to go')+weeklyRateCard();
     return card('#C4607A,#A04060','Phase 1 \u00B7 the cut','Steady to 7\u00A0Dec',
       [KCAL_CUT,PROT,dl?"Deload: sets \u221240%":"Gym Mon Tue Thu","Runs Wed Fri Sun","Sat off",stepsChip()],
       'Next: the push from 8 Dec \u00B7 18k steps + Sat cardio, same food',n,n===1?'day to the push':'days to the push')+weeklyRateCard();
   }
-  if(bid==="p2"){
-    var f=daysTo("2027-01-08");
-    return card('#0891b2,#0e7490','Phase 2 \u00B7 the move','Maintenance, 4 to 17\u00A0Jan',
-      ["2,100 / 2,000 kcal","Protein 120g+",stepsChip(),"NYC: 3 lifts + 3 runs"],
-      'Same sessions to the flight. Same weight out is the win.',f>0?f:null,f===1?'day to flight':'days to flight');
-  }
-  if(bid==="postblock")
-    return card('#059669,#047857','Settled in NYC','Maintain to the new year',["Maintenance","Keep the loads","Easy running only"],'Reassess in January.',null,'');
   if(bid==="restart")
     return card('#059669,#047857','Lead-in','Phase 1 starts 12 Oct',["Normal training until the block begins"],null,daysTo("2026-10-12"),'days to go');
   return "";
@@ -1331,15 +1432,15 @@ function renderCoachTab(){
   });
   var weekKm=Math.round(weekRuns.reduce(function(s,a){return s+(a.distance_km||0);},0)*10)/10;
   var vpct=Math.min(Math.round(weekKm/pMax*100),100);
-  var vc=weekKm<pMin*0.7?"#DC2626":weekKm<pMin?"#B8883E":"#2D6A4F";
+  var vc=weekKm<pMin?"#6B5B8A":"#2D6A4F";
 
   function parsePace(p){if(!p)return 0;var parts=p.split(":");return parts.length>=2?parseFloat(parts[0])+(parseFloat(parts[1])/60):0;}
   function fmtDate(dateStr){var d=new Date(dateStr+"T12:00:00");var days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return days[d.getDay()]+" "+d.getDate()+" "+months[d.getMonth()];}
-  function inZone(pn){return pn>=5.83&&pn<=6.17;}
-  function paceColor(pn){if(!(pn>0))return "#C8B8D0";if(pn<5.83)return "#DC2626";if(pn>6.17)return "#4A7A9E";return "#2D6A4F";}
+  function inZone(pn){return pn>=5.83;}
+  function paceColor(pn){if(!(pn>0))return "#C8B8D0";if(pn<5.83)return "#DC2626";return "#2D6A4F";}
 
   var easyRuns=allRuns.filter(function(a){return(a.distance_km||0)<14&&(a.distance_km||0)>2;}).slice(0,5);
-  var longRuns=allRuns.filter(function(a){return(a.distance_km||0)>=10;}).slice(0,8).reverse();
+  var longRuns=allRuns.filter(function(a){return(a.moving_time_min||0)>=43||(a.distance_km||0)>=10;}).slice(0,8).reverse();
 
   var html='<div style="padding:2px 0">'+_phaseHtml;
   html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#A898B0">COACHING ANALYSIS</span><span onclick="refreshStrava()" style="cursor:pointer;font-size:11px;font-weight:600;color:#FC4C02">\u21BB Refresh</span></div>';
@@ -1353,13 +1454,12 @@ function renderCoachTab(){
     +'<div style="text-align:right;font-size:11px;color:#A898B0">'+vpct+'%</div></div>';
 
   // Volume insight
-  var volMsg="",volColor="#B8883E",volIcon="\u26A0\uFE0F";
-  if(weekKm===0){volMsg="No runs logged yet this week. If it\u2019s early in the week, you\u2019re on track. If it\u2019s Thursday or later, try to get at least one run in before Sunday.";}
-  else if(weekKm<pMin*0.5){volMsg="Volume well under plan. You\u2019re significantly under the planned km. If you missed runs due to illness or fatigue, that\u2019s fine \u2014 don\u2019t try to cram them in. Just resume the plan next week. If it\u2019s motivation, remember: consistency beats perfection.";}
-  else if(weekKm<pMin){volMsg="You\u2019re behind where you\u2019d expect to be by today. If runs were missed due to fatigue or illness, that\u2019s fine \u2014 don\u2019t try to cram them in. Just get back on track and prioritise the long run if you can only do one more this week.";}
-  else{volMsg="On track for the week. Keep it consistent \u2014 the long run on Sunday is the most important session.";volColor="#2D6A4F";volIcon="\u2705";}
-  html+='<div style="background:'+(weekKm<pMin?"rgba(251,191,36,0.1)":"rgba(45,106,79,0.08)")+';border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid '+(weekKm<pMin?"rgba(251,191,36,0.3)":"rgba(45,106,79,0.2)")+'">'
-    +'<div style="font-size:13px;font-weight:700;color:'+volColor+';margin-bottom:6px">'+volIcon+' '+(weekKm<pMin*0.5?"Volume well under plan":weekKm<pMin?"Running behind this week":"Weekly volume on track")+'</div>'
+  var volMsg="",volColor="#6B5B8A",volIcon="\uD83C\uDFC3\u200D\u2640\uFE0F",satD=new Date(ws);satD.setDate(satD.getDate()+5);
+  var satPlan=getPlan(satD),satMin=isP27(satD)&&satPlan.run?satPlan.run.min:null,nR=weekRuns.length,volTitle=nR+" run"+(nR===1?"":"s")+" this week";
+  if(satMin){volTitle=nR+" of 2 runs done";volMsg="Wednesday 30 min, Saturday "+satMin+", both easy. Missed one? Leave it and carry on. Glute sessions come first.";if(nR>=2){volColor="#2D6A4F";volIcon="\u2705";}}
+  else volMsg="Your new plan has two easy runs a week from 28 December: Wednesday and Saturday.";
+  html+='<div style="background:rgba(107,91,138,0.07);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(107,91,138,0.2)">'
+    +'<div style="font-size:13px;font-weight:700;color:'+volColor+';margin-bottom:6px">'+volIcon+' '+volTitle+'</div>'
     +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">'+volMsg+'</div></div>';
 
   // \u2500\u2500 Easy Run Analysis \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
@@ -1392,8 +1492,8 @@ function renderCoachTab(){
         +'<div style="text-align:center"><div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:4px">SLOWEST</div><div style="font-size:22px;font-weight:700;color:#2D6A4F">'+toStr(slowest)+'</div><div style="font-size:10px;color:#A898B0">/km</div></div>'
         +'</div>'
         +'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;margin-bottom:4px">'
-        +'<div style="font-size:11px;color:#A898B0">Target 5:50\u20136:10/km</div>'
-        +'<div style="font-size:11px;font-weight:600"><span style="color:#2D6A4F">'+inZoneCount+' in</span> \u00B7 <span style="color:#DC2626">'+paceNums.filter(function(p){return p<5.83;}).length+' fast</span> \u00B7 <span style="color:#4A7A9E">'+paceNums.filter(function(p){return p>6.17;}).length+' slow</span></div></div>'
+        +'<div style="font-size:11px;color:#A898B0">Target 5:50/km or slower</div>'
+        +'<div style="font-size:11px;font-weight:600"><span style="color:#2D6A4F">'+inZoneCount+' in</span> \u00B7 <span style="color:#DC2626">'+paceNums.filter(function(p){return p<5.83;}).length+' fast</span></div></div>'
         +'<div style="display:flex;gap:3px">';
       paceNums.forEach(function(p){html+='<div style="flex:1;height:5px;border-radius:3px;background:'+paceColor(p)+'"></div>';});
       html+='</div>';
@@ -1403,11 +1503,11 @@ function renderCoachTab(){
     if(tooFast>=Math.ceil(paceNums.length*0.5)){
       html+='<div style="background:rgba(251,191,36,0.1);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(251,191,36,0.3)">'
         +'<div style="font-size:13px;font-weight:700;color:#B8883E;margin-bottom:6px">\u26A0\uFE0F Most easy runs are too fast</div>'
-        +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">'+tooFast+' of your last '+paceNums.length+' easy runs were faster than 5:50/km. This is the #1 mistake distance runners make \u2014 running easy days too hard. It feels productive but it accumulates fatigue and blunts your quality sessions. Your Tuesday speedwork and Sunday long run suffer when Wednesday and Friday aren\u2019t genuinely easy. Aim for 5:50\u20136:10/km even if it feels embarrassingly slow. You should be able to hold a full conversation.</div></div>';
+        +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">'+tooFast+' of your last '+paceNums.length+' easy runs were faster than 5:50/km. That adds fatigue you need for Thursday\u2019s glute session. Slow down until you can talk in full sentences, even if the pace looks embarrassing.</div></div>';
     } else if(inZoneCount>=Math.ceil(paceNums.length*0.6)){
       html+='<div style="background:rgba(45,106,79,0.08);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(45,106,79,0.2)">'
         +'<div style="font-size:13px;font-weight:700;color:#2D6A4F;margin-bottom:6px">\u2705 Easy paces are on point</div>'
-        +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">Most of your easy runs are hitting the 5:50\u20136:10/km target zone. This is exactly right \u2014 easy running at genuinely easy effort is what lets the deficit do its work without eating your glutes. Keep doing this.</div></div>';
+        +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">Most of your easy runs are at 5:50/km or slower. This is exactly right \u2014 easy running at genuinely easy effort is what lets the deficit do its work without eating your glutes. Keep doing this.</div></div>';
     }
     // aerobic efficiency (HR-aware): distance covered per heartbeat, trended over time
     var effRuns=easyRuns.filter(function(r){return r.avg_hr&&r.moving_time_min&&r.distance_km;});
@@ -1447,8 +1547,7 @@ function renderCoachTab(){
     var prevKm=longRuns.length>1?(longRuns[longRuns.length-2].distance_km||0):0;
     var trend=latestLR.distance_km>prevKm?"\u2191 building":latestLR.distance_km<prevKm?"\u2193 down":"= steady";
     var totalLRkm=Math.round(longRuns.reduce(function(s,r){return s+(r.distance_km||0);},0)*10)/10;
-    var raceKm=16;
-    var pctOfRace=Math.round((maxLR/raceKm)*100);
+    var nx=new Date(currentDate);while(nx.getDay()!==6||!isP27(nx))nx.setDate(nx.getDate()+1);var nxMin=longRunMin(p27Week(nx));
 
     html+='<div style="background:rgba(255,255,255,0.55);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(180,160,190,0.15)">'
       +'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">'
@@ -1464,7 +1563,7 @@ function renderCoachTab(){
       +(latestLR.pace_per_km?'<div style="font-size:11px;color:#7A6B8A;margin-top:4px">'+latestLR.pace_per_km+'/km</div>':"")
       +'</div>'
       +'<div style="flex:1;background:white;border-radius:12px;padding:12px;text-align:center;border:0.5px solid rgba(180,160,190,0.15)">'
-      +'<div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:6px">LONGEST EVER</div>'
+      +'<div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:6px">LONGEST OF THESE</div>'
       +'<div style="font-size:28px;font-weight:700;color:#2D6A4F;line-height:1">'+maxLR+'</div>'
       +'<div style="font-size:11px;color:#A898B0;margin-top:2px">km</div>'
       +'<div style="font-size:11px;color:#7A6B8A;margin-top:4px">'+trend+'</div>'
@@ -1495,28 +1594,16 @@ function renderCoachTab(){
       // Race distance context bar
       +'<div style="background:rgba(107,91,138,0.06);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px">'
       +'<span style="font-size:18px">\uD83C\uDFC1</span>'
-      +'<div><div style="font-size:12px;font-weight:600;color:#C4607A">Aerobic benchmark: 16 km</div>'
-      +'<div style="font-size:11px;color:#7A6B8A">Longest run is '+pctOfRace+'% of a 16 km aerobic benchmark</div></div>'
+      +'<div><div style="font-size:12px;font-weight:600;color:#C4607A">Next Saturday: '+nxMin+' min easy</div>'
+      +'<div style="font-size:11px;color:#7A6B8A">Builds 45 \u2192 75 min, shorter every fourth week</div></div>'
       +'</div>'
       +'</div>';
 
     // Long run insight card
     var lrInsightTitle="",lrInsightBody="",lrInsightColor="#2D6A4F",lrInsightBg="rgba(45,106,79,0.08)",lrInsightBorder="rgba(45,106,79,0.2)",lrIcon="\u2705";
-    if(pctOfRace>=85){
-      lrInsightTitle="Aerobic base is strong";
-      lrInsightBody="Longest run is "+pctOfRace+"% of a 16 km benchmark. Plenty of base banked. Through the cut, Sunday\u2019s long run stays easy and capped at 60\u201370 min; distance builds again ahead of the 2027 half.";
-    } else if(pctOfRace>=70){
-      lrInsightTitle="Base is holding";
-      lrInsightBody="Your longest recent run was "+(latestLR.distance_km||0)+" km. Enough base to hold through the cut. Keep Sunday at 60\u201370 min easy and don\u2019t chase distance before the flight.";
-    } else if(pctOfRace>=55){
-      lrInsightTitle="Building the aerobic base";
-      lrInsightBody="At "+pctOfRace+"% of a 16 km benchmark, the base is solid. Sunday\u2019s 60\u201370 min easy run holds it through the cut; distance comes back in the 2027 build.";
-      lrIcon="\uD83D\uDCA1";lrInsightColor="#B8883E";lrInsightBg="rgba(184,136,62,0.08)";lrInsightBorder="rgba(184,136,62,0.2)";
-    } else {
-      lrInsightTitle="Long run needs attention";
-      lrInsightBody="Longest run so far is "+pctOfRace+"% of a 16 km benchmark. That\u2019s fine for now. Sunday\u2019s 60\u201370 min easy run will lift it; don\u2019t add distance on top during the cut.";
-      lrIcon="\u26A0\uFE0F";lrInsightColor="#DC2626";lrInsightBg="rgba(220,38,38,0.08)";lrInsightBorder="rgba(220,38,38,0.2)";
-    }
+    var latMin=Math.round(latestLR.moving_time_min||0);
+    if(latMin>nxMin+10){lrInsightTitle="Latest was "+latMin+" min";lrInsightBody="That\u2019s longer than this plan needs. Keep Saturday to "+nxMin+" min so Monday\u2019s hip thrust stays strong.";lrIcon="\uD83D\uDCA1";lrInsightColor="#B8883E";lrInsightBg="rgba(184,136,62,0.08)";lrInsightBorder="rgba(184,136,62,0.2)";}
+    else{lrInsightTitle="Plenty of base for now";lrInsightBody="Next is "+nxMin+" min easy. If you pick a half, allow 12 to 14 weeks for a proper build, with more food.";}
     html+='<div style="background:'+lrInsightBg+';border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid '+lrInsightBorder+'">'
       +'<div style="font-size:13px;font-weight:700;color:'+lrInsightColor+';margin-bottom:6px">'+lrIcon+' '+lrInsightTitle+'</div>'
       +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">'+lrInsightBody+'</div>'
@@ -1537,14 +1624,15 @@ function renderCoachTab(){
         var rec=lg[nm];if(!rec)return;
         var w=parseFloat(rec.w);if(!(w>0))return;
         if(!exData[nm])exData[nm]=[];
-        exData[nm].unshift({d:ds3,w:w,r:rec.r});
+        exData[nm].unshift({d:ds3,w:w,r:rec.r,old:!isP27(sd2)});
       });
     }catch(e2){}
     sd2.setDate(sd2.getDate()-1);
   }
-  var sessionDefs=[["\uD83D\uDCAA Strength A \u2014 Mon",SA,"#8B5CF6"],["\uD83D\uDCAA Strength B \u2014 Wed",SB,"#2D6A4F"],["\uD83D\uDCAA Strength C \u2014 Fri",SC,"#6B5B8A"]];
+  if(exData[HT_HEAVY])exData[HT_HEAVY]=dropPump(exData[HT_HEAVY]);
+  var sessionDefs=[["\uD83D\uDCAA Strength A \u00B7 Mon",P27.A,"#8B5CF6"],["\uD83D\uDCAA Strength B \u00B7 Tue",P27.B,"#2D6A4F"],["\uD83D\uDCAA Strength C \u00B7 Thu",P27.C,"#6B5B8A"],["\uD83D\uDCAA Strength D \u00B7 Fri",P27.D,"#B8883E"]];
   var nameToSession={},sessionOrder={};
-  sessionDefs.forEach(function(sd,si){try{var def=sd[1]("base");def.exercises.forEach(function(ex,xi){nameToSession[ex.name]=si;sessionOrder[ex.name]=xi;});}catch(e){}});
+  sessionDefs.forEach(function(sd,si){try{var def=sd[1]("base");def.exercises.forEach(function(ex,xi){if(nameToSession[ex.name]!==undefined)return;nameToSession[ex.name]=si;sessionOrder[ex.name]=xi;});}catch(e){}});
   function insightFor(nm){
     var data=exData[nm];
     var latest=data[data.length-1],first=data[0],n=data.length;
@@ -1573,7 +1661,7 @@ function renderCoachTab(){
     });
     var orphans=loggedNames.filter(function(nm){return nameToSession[nm]===undefined;}).sort();
     if(orphans.length){
-      html+='<div style="background:rgba(255,255,255,0.55);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(180,160,190,0.15)"><div style="font-size:13px;font-weight:700;color:#A898B0;margin-bottom:4px">Other logged lifts</div>'+orphans.map(insightFor).join("")+'</div>';
+      html+='<div style="background:rgba(255,255,255,0.55);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(180,160,190,0.15)"><div style="font-size:13px;font-weight:700;color:#A898B0;margin-bottom:4px">From your earlier plan</div>'+orphans.map(insightFor).join("")+'</div>';
     }
     html+='<div style="text-align:center;margin:2px 0 6px"><button onclick="clearExLogs()" style="background:none;border:1px dashed rgba(196,96,122,0.4);border-radius:8px;padding:7px 14px;font-size:11px;color:#C4607A;cursor:pointer;-webkit-appearance:none">\uD83D\uDDD1\uFE0F Reset weight history</button></div>';
   } else {
@@ -1696,7 +1784,7 @@ function gSessions(d){
 function gShort(n){return String(n||"").split(" \u2013 ")[0];}
 function gGuidance(lv,s,ds){
   var str=s.str?gShort(s.str):null;
-  if(gTravel(ds)&&lv!=="good")return"Expected after the flight. Follow the move plan: easy sessions, loads by feel, morning daylight and a long walk.";
+  if(gTravel(ds)&&lv!=="good")return"Expected after the flight. Keep it simple: easy sessions, loads by feel, morning daylight and a long walk.";
   if(lv==="low"){
     if(str)return"Do "+str+", but hold last session\u2019s weights. No jumps today.";
     if(s.run)return"Keep the run fully conversational and cut it short if your HR runs high.";
@@ -2228,10 +2316,6 @@ function renderHealthTab(){
 function phaseOpen(){try{return localStorage.getItem("ui-phase-open")==="1"}catch(e){return false}}
 function phaseShort(b,d){
   if(b.id==="p1"){if(isXmas(d))return"Christmas maintenance to 26 Dec";if(d>=parseLocal("2026-12-08"))return"The push: 18k steps, Saturday cardio, same food";return"Steady deficit, the push from 8 Dec";}
-  if(b.id==="p2")return"Maintenance through the 8 Jan flight";
-  if(b.id==="block7")return"Speed reps, aerobic rebuild";
-  if(b.id==="block8")return"Hills and sustained tempo";
-  if(b.id==="block9")return"Sharpen for City2Surf";
   var f=String(b.focus||"").split(". ")[0];return f.length>60?f.slice(0,57)+"\u2026":f;
 }
 function renderPhaseBar(bi,plan){
@@ -2438,7 +2522,7 @@ function iSleepRun(D){
   return iFinding("Running",{g:g,bad:c.diff<0,size:Math.abs(c.diff)/2},"After under 7h of sleep, your runs are "+Math.abs(Math.round(c.diff))+"% "+(c.diff<0?"less":"more")+" efficient: more heart rate for the same pace.",det,c.diff<0?"Move hard runs off the back of short nights where you can.":"");
 }
 // 11. Strength through the cut: estimated max per lift, first sessions vs latest
-function iLiftLog(D){var by={};D.forEach(function(x){if(!x.ex)return;Object.keys(x.ex).forEach(function(k){var e=x.ex[k],w=parseFloat(e&&e.w),r=parseInt(e&&e.r)||0;if(!(w>0))return;(by[k]=by[k]||[]).push({ds:x.ds,w:w,r:r,e1:w*(1+r/30)});});});return by;}
+function iLiftLog(D){var by={};D.forEach(function(x){if(!x.ex)return;Object.keys(x.ex).forEach(function(k){var e=x.ex[k],w=parseFloat(e&&e.w),r=parseInt(e&&e.r)||0;if(!(w>0))return;(by[k]=by[k]||[]).push({ds:x.ds,w:w,r:r,e1:w*(1+r/30),old:x.ds<PLAN27});});});if(by[HT_HEAVY])by[HT_HEAVY]=dropPump(by[HT_HEAVY]);return by;}
 function iStrength(D){
   var by=iLiftLog(D.slice(-56)),rows=[];
   Object.keys(by).forEach(function(k){var L=by[k];if(L.length<3)return;if((parseLocal(L[L.length-1].ds)-parseLocal(L[0].ds))/864e5<21)return;
@@ -2464,8 +2548,7 @@ function iSleepLift(D){
 // 13. Weight: rate of change over 4 weeks
 function iWeight(){
   var pts={},since=new Date();since.setDate(since.getDate()-28);var s0=gDs(since);
-  ((garmin.data&&garmin.data.weights)||[]).forEach(function(w){if(w.date>=s0&&w.kg)pts[w.date]=w.kg;});
-  (typeof getMeasurements==="function"?getMeasurements():[]).forEach(function(m){if(m.date>=s0&&m.weight)pts[m.date]=m.weight;});
+  allWeights().forEach(function(w){if(w.date>=s0)pts[w.date]=w.kg;});
   var ks=Object.keys(pts).sort(),n=ks.length,span=n?(parseLocal(ks[n-1])-parseLocal(ks[0]))/864e5:0;
   if(n<4||span<14)return{build:"Your rate of weight loss",prog:Math.min(n,4)+" of 4 weigh-ins across 2+ weeks."};
   var xs=ks.map(function(k){return(parseLocal(k)-parseLocal(ks[0]))/864e5;}),ys=ks.map(function(k){return pts[k];}),mx=gMeanA(xs),my=gMeanA(ys);
@@ -2482,7 +2565,7 @@ function iAdherence(D){
   D.slice(-43,-1).forEach(function(x){
     var s=gSessions(x.d),p=getPlan(x.d),st=x.st||{},ty=x.acts.map(function(a){return a.sport_type||a.type||"";}).join(" ");
     var lifted=!!(x.ex&&Object.keys(x.ex).some(function(k){return parseFloat(x.ex[k]&&x.ex[k].w)>0;}));
-    if(s.str){T.str.p++;if(st.str||lifted)T.str.d++;}
+    if(s.str&&(!p.strOptional||st.str||lifted)){T.str.p++;if(st.str||lifted)T.str.d++;}
     if(s.run){T.run.p++;if(st.run||/run/i.test(ty))T.run.d++;}
     if(p.spin){T.spin.p++;if(st.spin||/ride|spin/i.test(ty))T.spin.d++;}
     if(/pilates/i.test(p.other||"")){T.pil.p++;if(st.pil||/pilates/i.test(ty))T.pil.d++;}
@@ -2561,7 +2644,7 @@ function hLifted(d){try{var x=JSON.parse(localStorage.getItem("tp-exlog-"+iKey(d
 function hSessions(d){
   var s=gSessions(d),p=getPlan(d),st=hState(d),mo=getMovedOut(d),acts=hActs(gDs(d)),ty=acts.map(function(a){return(a.sport_type||a.type||"")+" "+(a.name||"");}).join(" ");
   var out=[];
-  if(s.str)out.push({k:"str",ic:"\uD83D\uDCAA",name:gShort(s.str),done:!!(st.str||hLifted(d))});
+  if(s.str)out.push({k:"str",ic:"\uD83D\uDCAA",name:isP27(d)?(s.str.split(" \u2013 ")[1]||s.str):gShort(s.str),opt:!!p.strOptional,done:!!(st.str||hLifted(d))});
   if(s.run)out.push({k:"run",ic:"\uD83C\uDFC3\u200D\u2640\uFE0F",name:s.run.replace(/\s*\(.*\)$/,""),done:!!(st.run||/run/i.test(ty))});
   if(p.spin&&mo.indexOf("spin")<0)out.push({k:"spin",ic:"\uD83D\uDEB4\u200D\u2640\uFE0F",name:"Cardio",done:!!(st.spin||/ride|spin|cycl/i.test(ty))});
   if(/pilates/i.test(p.other||"")&&mo.indexOf("pilates")<0)out.push({k:"pil",ic:"\uD83E\uDDD8\u200D\u2640\uFE0F",name:"Pilates",done:!!(st.pil||/pilates/i.test(ty))});
@@ -2584,17 +2667,13 @@ function hSpark(vals,col){
   var last=pts[pts.length-1].split(",");
   return'<svg viewBox="0 0 100 26" preserveAspectRatio="none" style="width:100%;height:26px;display:block;overflow:visible"><polyline points="'+pts.join(" ")+'" fill="none" stroke="'+col+'" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="2.2" fill="'+col+'"/></svg>';
 }
-function hWeights(){
-  var pts={};((garmin.data&&garmin.data.weights)||[]).forEach(function(w){if(w.kg)pts[w.date]=w.kg;});
-  (typeof getMeasurements==="function"?getMeasurements():[]).forEach(function(m){if(m.weight)pts[m.date]=+m.weight;});
-  return Object.keys(pts).sort().map(function(k){return{date:k,kg:pts[k]};});
-}
+function hWeights(){return allWeights();}
 function hCard(inner,extra){return'<div style="background:rgba(255,255,255,0.72);border:0.5px solid rgba(180,160,190,0.22);border-radius:16px;padding:14px 16px;margin-bottom:12px;'+(extra||'')+'">'+inner+'</div>';}
 function hHead(t,right,onclick){return'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#A898B0">'+t+'</div>'+(right?'<div '+(onclick?'onclick="'+onclick+'" ':'')+'style="font-size:11.5px;color:#7A6B8A;'+(onclick?'cursor:pointer;font-weight:600;color:#6B5B8A':'')+'">'+right+'</div>':'')+'</div>';}
 
-// Milestones for the cut and the move; after the flight Home falls back to the race countdown
-var H_MILES=[{ds:"2026-12-08",short:"8 Dec",label:"Push",name:"the push"},{ds:"2026-12-25",short:"25 Dec",label:"Xmas",name:"Christmas"},{ds:"2027-01-03",short:"3 Jan",label:"Cut ends",name:"the end of the cut"},{ds:"2027-01-08",short:"8 Jan",label:"\u2708 Fly",name:"the flight"}];
-var H_START="2026-10-12";
+// Milestones across the two fat-loss phases
+var H_MILES=[{ds:"2027-01-18",short:"18 Jan",label:"Check",name:"your three-week check"},{ds:"2027-02-22",short:"22 Feb",label:"Break",name:"your maintenance break"},{ds:"2027-03-08",short:"8 Mar",label:"Phase 2",name:"fat loss 2"},{ds:"2027-05-03",short:"3 May",label:"Reassess",name:"the reassess point"}];
+var H_START=PLAN27;
 
 function renderDashboard(){
   try{renderHome();}catch(e){console.error("home failed",e);renderDashboardClassic();}
@@ -2631,8 +2710,8 @@ function renderHome(){
   var cols="",plan=0,done=0,left=0;
   for(var i=0;i<7;i++){
     var d=new Date(mon);d.setDate(d.getDate()+i);var ds=gDs(d),isT=ds===ts,past=ds<ts,S=hSessions(d),pd=phoneDay(ds),t2=gTargetNum(d);
-    S.forEach(function(x){plan++;if(x.done)done++;else if(!past)left++;});
-    var pips=S.length?S.map(function(x){var miss=past&&!x.done;
+    S.forEach(function(x){if(x.opt&&!x.done)return;plan++;if(x.done)done++;else if(!past)left++;});
+    var pips=S.length?S.map(function(x){var miss=past&&!x.done;if(x.opt&&!x.done)return'<div title="Flexible" style="width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;margin:0 auto 3px;opacity:.6;border:1px dashed rgba(107,91,138,0.5)">'+x.ic+'</div>';
       return'<div style="width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;margin:0 auto 3px;'
         +(x.done?'background:rgba(91,138,94,0.22);box-shadow:inset 0 0 0 1.5px #5B8A5E':miss?'background:rgba(196,96,122,0.08);opacity:.45;filter:grayscale(1)':'background:rgba(255,255,255,0.7);box-shadow:inset 0 0 0 1px rgba(180,160,190,0.4)')+'">'+x.ic+'</div>';}).join("")
       :'<div style="height:26px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#B8A5C0;margin-bottom:3px">rest</div>';
@@ -2642,9 +2721,9 @@ function renderHome(){
       +'<div style="font-size:10px;font-weight:700;color:'+(isT?'#6B5B8A':'#A898B0')+'">'+"MTWTFSS".charAt(i)+'</div><div style="font-size:14px;font-weight:'+(isT?800:600)+';color:'+(isT?'#3D2E4A':'#7A6B8A')+';margin-bottom:5px">'+d.getDate()+'</div>'+pips+bar+'</div>';
   }
   h+=hCard(hHead("This week",done+" of "+plan+" done"+(left?" \u00B7 "+left+" to go":""))+'<div style="display:flex;gap:2px;align-items:flex-start">'+cols+'</div>'
-    +'<div style="display:flex;gap:12px;font-size:10.5px;color:#A898B0;margin-top:8px"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(91,138,94,0.5);margin-right:4px"></span>done</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(180,160,190,0.4);margin-right:4px"></span>to do</span><span>bar = phone steps vs target</span></div>');
+    +'<div style="display:flex;gap:12px;font-size:10.5px;color:#A898B0;margin-top:8px"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(91,138,94,0.5);margin-right:4px"></span>done</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(180,160,190,0.4);margin-right:4px"></span>to do</span><span>'+(isP27(today)?'dashed = flexible':'bar = phone steps vs target')+'</span></div>');
 
-  // ---- The cut: timeline to the flight ----
+  // ---- Fat-loss timeline ----
   var startD=parseLocal(H_START),endD=parseLocal(H_MILES[H_MILES.length-1].ds),span=(endD-startD)/864e5,pos=function(ds){return Math.max(0,Math.min(100,(parseLocal(ds)-startD)/864e5/span*100));};
   if(today<=endD){
     var next=H_MILES.filter(function(m){return parseLocal(m.ds)>=today;})[0],dl=Math.round((parseLocal(next.ds)-today)/864e5);
@@ -2660,13 +2739,9 @@ function renderHome(){
       return'<div style="text-align:center;padding:7px 2px;border-radius:10px;'+(isN?'background:rgba(196,96,122,0.1);box-shadow:inset 0 0 0 1px rgba(196,96,122,0.35)':'background:rgba(180,160,190,0.1)')+'">'
         +'<div style="font-size:11.5px;font-weight:800;color:'+(isN?'#C4607A':'#4A3D5A')+'">'+gEsc(m.label)+'</div><div style="font-size:10.5px;color:#7A6B8A;margin-top:1px">'+m.short+'</div>'
         +'<div style="font-size:10px;color:#A898B0;margin-top:1px">'+(passed?'done':dd===0?'today':dd+'d')+'</div></div>';}).join("")+'</div>';
-    h+=hCard(hHead("The cut"+(blk&&blk.id==="p1"?" \u00B7 week "+getWeek(today,blk)+" of "+blk.weeks:""),"Started 12 Oct")
+    h+=hCard(hHead(blk&&isP27(today)?blk.name+" \u00B7 week "+getWeek(today,blk)+" of "+blk.weeks:"Your new plan","First goal: 5 kg")
       +'<div style="display:flex;align-items:baseline;gap:8px"><div style="font-size:30px;font-weight:800;color:#C4607A;line-height:1">'+(dl===0?"Today":dl)+'</div><div style="font-size:13px;color:#4A3D5A;font-weight:600">'+(dl===0?"is "+next.name:(dl===1?"day":"days")+' to '+next.name)+'</div></div>'
       +track+labels+(wTxt?'<div style="font-size:12px;color:#7A6B8A;margin-top:10px">'+wTxt+'</div>':''));
-  }else{
-    // After the flight: the old race countdown
-    var races=[{name:"City2Surf 2027",date:new Date(2027,7,8,12,0,0),goal:"sub-70 min",dist:"14.4 km"}],nr=races.filter(function(r){return r.date>today;})[0];
-    if(nr){var du=Math.ceil((nr.date-today)/864e5);h+=compactCard({grad:"#C4607A,#A04060",eyebrow:"Counting down to",title:nr.name,note:nr.goal+" \u00B7 "+nr.dist,count:du,countLabel:du===1?"day to go":"days to go",mb:12});}
   }
 
   // ---- What the data says: the strongest insight ----
