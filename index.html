@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="header">
-  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.1</div>
+  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.3</div>
   <div class="nav">
     <button id="prev">&#8592;</button>
     <div class="date-display" id="dateDisplay"></div>
@@ -39,7 +39,7 @@ var _origLS = window.localStorage;
 try { Object.defineProperty(window, 'localStorage', {get: function(){return _ls;}}); } catch(e){}
 
 const GG_ARMS_START=new Date(2026,4,11,12,0,0);
-const BLOCKS=[{id:"preplan",name:"Pre-Plan: Getting Ready",startDate:"2026-03-27",endDate:"2026-03-29",weeks:1,weeklyKm:"~16",focus:"Final prep before plan starts Monday.",color:"#10b981"},{id:"block1",name:"Block 1: Return to Base",startDate:"2026-03-30",endDate:"2026-04-26",weeks:4,weeklyKm:"28\u201338",focus:"Rebuild frequency to 4 runs, establish strength patterns",color:"#2563eb"},{id:"raceweek_hm1",name:"May 3 HM \u2013 Race Week",startDate:"2026-04-27",endDate:"2026-05-03",weeks:1,weeklyKm:"~20",focus:"Taper & race \u2013 target ~2:05",color:"#dc2626"},{id:"recovery1",name:"Post-Race Recovery",startDate:"2026-05-04",endDate:"2026-05-17",weeks:2,weeklyKm:"15\u201325",focus:"Absorb race, reset for aerobic build",color:"#6b7280"},{id:"block2",name:"Block 2: Aerobic Development",startDate:"2026-05-18",endDate:"2026-06-28",weeks:6,weeklyKm:"30\u201348",focus:"Build to 40\u201345 km/wk, introduce tempo, long runs to 18 km",color:"#0891b2"},{id:"block3",name:"Block 3: Base",startDate:"2026-06-29",endDate:"2026-08-02",weeks:6,weeklyKm:"40\u201348",focus:"Hill work, target sub-75 C2S",color:"#7c3aed"},{id:"cut",name:"Cut \u2013 Pre-Holiday Block",startDate:"2026-08-03",endDate:"2026-08-30",weeks:4,weeklyKm:"18\u201322",focus:"Fat loss. 3 runs, 3\u20134 lifts, 13k steps. Long run replaced by walking.",color:"#C4607A"},{id:"holiday",name:"Holiday \u2013 Hold the Line",startDate:"2026-08-31",endDate:"2026-09-30",weeks:5,weeklyKm:"12\u201315",focus:"3 easy runs + 2 glute sessions. No tracking, no deficit.",color:"#0891b2"},{id:"restart",name:"Return to Training",startDate:"2026-10-01",endDate:"2026-10-11",weeks:6,weeklyKm:"25\u219240",focus:"Rebuild aerobic base and lifting volume after the layoff",color:"#059669"},{id:"p1",name:"Phase 1 \u2013 The Cut",startDate:"2026-10-12",endDate:"2026-12-27",weeks:11,weeklyKm:"21\u201325",focus:"Deficit to the flight. Steady to 7 Dec, then the push: 18,000 steps a day and Saturday cardio, same food. Maintenance 24\u201326 Dec. Gym Mon, Tue, Thu with longer finishers. Runs Wed, Fri, Sun. Loads held.",color:"#C4607A"},{id:"fl1",name:"Fat loss 1",startDate:"2026-12-28",endDate:"2027-02-21",weeks:8,weeklyKm:"12\u201317",focus:"1,850 kcal, 4 lifts, 2 easy runs, 10,000 steps",color:"#C4607A"},{id:"brk",name:"Maintenance break",startDate:"2027-02-22",endDate:"2027-03-07",weeks:2,weeklyKm:"12\u201317",focus:"Same training, about 2,200 kcal",color:"#0891b2"},{id:"fl2",name:"Fat loss 2",startDate:"2027-03-08",endDate:"2027-05-02",weeks:8,weeklyKm:"12\u201317",focus:"1,850 kcal, same routine",color:"#C4607A"},{id:"hold",name:"Hold and build",startDate:"2027-05-03",endDate:"2027-12-31",weeks:35,weeklyKm:"12\u201317",focus:"Maintenance, glutes first",color:"#059669"}];
+const BLOCKS=[{id:"preplan",name:"Pre-Plan: Getting Ready",startDate:"2026-03-27",endDate:"2026-03-29",weeks:1,weeklyKm:"~16",focus:"Final prep before plan starts Monday.",color:"#10b981"},{id:"block1",name:"Block 1: Return to Base",startDate:"2026-03-30",endDate:"2026-04-26",weeks:4,weeklyKm:"28\u201338",focus:"Rebuild frequency to 4 runs, establish strength patterns",color:"#2563eb"},{id:"raceweek_hm1",name:"May 3 HM \u2013 Race Week",startDate:"2026-04-27",endDate:"2026-05-03",weeks:1,weeklyKm:"~20",focus:"Taper & race \u2013 target ~2:05",color:"#dc2626"},{id:"recovery1",name:"Post-Race Recovery",startDate:"2026-05-04",endDate:"2026-05-17",weeks:2,weeklyKm:"15\u201325",focus:"Absorb race, reset for aerobic build",color:"#6b7280"},{id:"block2",name:"Block 2: Aerobic Development",startDate:"2026-05-18",endDate:"2026-06-28",weeks:6,weeklyKm:"30\u201348",focus:"Build to 40\u201345 km/wk, introduce tempo, long runs to 18 km",color:"#0891b2"},{id:"block3",name:"Block 3: Base",startDate:"2026-06-29",endDate:"2026-08-02",weeks:6,weeklyKm:"40\u201348",focus:"Hill work, target sub-75 C2S",color:"#7c3aed"},{id:"cut",name:"Cut \u2013 Pre-Holiday Block",startDate:"2026-08-03",endDate:"2026-08-30",weeks:4,weeklyKm:"18\u201322",focus:"Fat loss. 3 runs, 3\u20134 lifts, 13k steps. Long run replaced by walking.",color:"#C4607A"},{id:"holiday",name:"Holiday \u2013 Hold the Line",startDate:"2026-08-31",endDate:"2026-09-30",weeks:5,weeklyKm:"12\u201315",focus:"3 easy runs + 2 glute sessions. No tracking, no deficit.",color:"#0891b2"},{id:"restart",name:"Return to Training",startDate:"2026-10-01",endDate:"2026-10-11",weeks:6,weeklyKm:"25\u219240",focus:"Rebuild aerobic base and lifting volume after the layoff",color:"#059669"},{id:"p1",name:"Phase 1 \u2013 The Cut",startDate:"2026-10-12",endDate:"2026-12-27",weeks:11,weeklyKm:"21\u201325",focus:"Deficit to the flight. Steady to 7 Dec, then the push: 18,000 steps a day and Saturday cardio, same food. Maintenance 24\u201326 Dec. Gym Mon, Tue, Thu with longer finishers. Runs Wed, Fri, Sun. Loads held.",color:"#C4607A"},{id:"fl1",name:"Phase 1",startDate:"2026-12-28",endDate:"2027-02-21",weeks:8,weeklyKm:"12\u201317",focus:"1,850 kcal, 4 lifts, 2 easy runs, 15,000 steps",color:"#C4607A"},{id:"brk",name:"Maintenance break",startDate:"2027-02-22",endDate:"2027-03-07",weeks:2,weeklyKm:"12\u201317",focus:"Same training, about 2,200 kcal",color:"#0891b2"},{id:"fl2",name:"Phase 2",startDate:"2027-03-08",endDate:"2027-05-02",weeks:8,weeklyKm:"12\u201317",focus:"1,850 kcal, same routine",color:"#C4607A"},{id:"hold",name:"Hold and build",startDate:"2027-05-03",endDate:"2027-12-31",weeks:35,weeklyKm:"12\u201317",focus:"Maintenance, glutes first",color:"#059669"}];
 
 function ggArmsActive(d){
   const day=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0);
@@ -165,7 +165,7 @@ function isXmas(d){const c=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,
 
 function stepTarget(dt){const cd=dt||currentDate;const b=getBlock(cd);const dow=cd.getDay();
   const wknd=(dow===0||dow===6);
-  if(isP27(cd))return dow===0?"Rest day: gentle walk":"10,000 steps";
+  if(isP27(cd))return dow===0?"Rest day: gentle walk":"15,000 steps";
   if(!b)return wknd?"14,000 steps":"12,000 steps";
   if(b.id==="p1"){if(isXmas(cd)||gDs(cd)==="2026-12-27")return"10,000 steps";if(cd>=parseLocal("2026-12-08"))return"18,000 steps";if(cd>=parseLocal("2026-11-02"))return wknd?"15,000 steps":"14,000 steps";return wknd?"14,000 steps":"12,000 steps";}
   if(b.id==="postblock")return"10,000 steps";
@@ -236,7 +236,7 @@ function plan27(date,b,w){
   if(b.id==="fl1"&&w===4&&d===1)o.notes.unshift("THREE-WEEK CHECK. Open Coach: it tells you whether to change your food.");
   if(b.id==="fl1"&&w===8)o.notes.push("Last week before your maintenance break. Don\u2019t skip the break, even if this is going well.");
   if(b.id==="brk")o.notes.push("MAINTENANCE BREAK. Same training, about 2,200 kcal. Expect 0.5\u20131.5 kg of water in the first few days. It isn\u2019t fat.");
-  if(b.id==="hold"&&w===1)o.notes.push("Fat-loss phases done. Reassess here: hold, build glutes, or do another short phase.");
+  if(b.id==="hold"&&w===1)o.notes.push("Time to reassess: hold, build glutes, or do another short phase.");
   return o;
 }
 var FLY_DAY="2027-01-08";
@@ -261,10 +261,10 @@ function rateCard27(){
   }else{
     var kg=Math.round(r*100)/100,txt=(kg>=0?"down ":"up ")+Math.abs(kg).toFixed(2)+" kg a week";
     if(kg>0.45){title="A bit fast: "+txt;body="Add 150 kcal a day, mostly carbs. Losing faster than this costs muscle and energy.";col="#B8883E";}
-    else if(kg>=0.2){title="On pace: "+txt;body="Change nothing.";col="#2D6A4F";if(strain){title="On pace, but recovery is slipping";body="Keep the food the same, protect your sleep and cut StairMaster to 10 min this week.";col="#B8883E";}}
-    else if(strain){title="Slow, and recovery is slipping: "+txt;body="Don\u2019t cut food or add steps. Fix sleep first, then check again next Monday.";col="#B8883E";}
+    else if(kg>=0.2){title="On pace: "+txt;body="Change nothing.";col="#2D6A4F";if(strain){title="On pace, but recovery is slipping";body="Keep the food the same, protect your sleep and drop to 10,000 steps this week.";col="#B8883E";}}
+    else if(strain){title="Slow, and recovery is slipping: "+txt;body="Don\u2019t cut food or add steps. Fix sleep first, drop to 10,000 steps, then check again next Monday.";col="#B8883E";}
     else if(cy&&cy.waterThisWeek){title="Probably cycle water: "+txt;body="Hold the plan and check again next Monday.";}
-    else{title="Slower than planned: "+txt;body="Check your logging first, especially weekends, drinks and coffees. If it\u2019s accurate, cut 100 kcal a day or add 1,500 steps. Not both.";col="#B8883E";}
+    else{title="Slower than planned: "+txt;body="Check your logging first, especially weekends, drinks and coffees. If it\u2019s accurate, cut 100 kcal a day. Don\u2019t add more steps.";col="#B8883E";}
   }
   return p27Box("MONDAY CHECK \u00B7 TARGET 0.2\u20130.45 KG A WEEK",title,body,col,gMondayAdjust(null,title,body,col).html);
 }
@@ -280,19 +280,17 @@ function hipThrustTrend(){
 function dropPump(L){var mx=Math.max.apply(null,L.map(function(x){return x.w;}));return L.filter(function(x){return!x.old||x.w>=mx*0.85;});}
 function hipThrustCard(){
   var T=hipThrustTrend(),n=T.list.length,l=T.list[n-1],s=l?l.w+" kg"+(l.r?" \u00D7 "+l.r:""):"";
-  if(T.drop)return p27Box("MONDAY HIP THRUST","Down two sessions running: "+s,"Cut StairMaster to 10 min on Monday and Thursday. If it drops again, shorten Saturday\u2019s run. Protect the glute lifting.","#C4607A");
+  if(T.drop)return p27Box("MONDAY HIP THRUST","Down two sessions running: "+s,"Drop to 10,000 steps first. If it falls again, cut StairMaster to 10 min on Monday and Thursday. Protect the glute lifting.","#C4607A");
   if(!n)return p27Box("MONDAY HIP THRUST","Log your first heavy session","This is your best sign that you\u2019re keeping muscle. It warns you if the weight falls two sessions in a row.","#6B5B8A");
   return p27Box("MONDAY HIP THRUST","Latest: "+s,n<3?"Needs three sessions before it can spot a trend.":"Holding. That\u2019s what success looks like in a deficit.","#2D6A4F");
 }
-function phasePanel27(bid,b,c,daysTo,card,stepsChip){
-  var wk=getWeek(c,b),chips=["Gym Mon Tue Thu","Fri flexible","Runs Wed Sat","StairMaster 20 min",stepsChip()];
-  if(bid==="fl1"||bid==="fl2"){
-    var end=bid==="fl1"?"2027-02-22":"2027-05-03",n=daysTo(end);
-    return card("#C4607A,#A04060",(bid==="fl1"?"Fat loss 1":"Fat loss 2")+" \u00B7 week "+wk+" of "+b.weeks,"One routine, every week",["1,850 kcal \u00B7 Sat 2,000","Protein 130\u2013150g"].concat(chips),
-      "Next: "+(bid==="fl1"?"two-week maintenance break from 22 Feb":"reassess on 3 May")+". Stop the deficit and see a doctor for a late or missing period, bone pain in one spot, dizziness or exhaustion that won\u2019t lift.",n,n===1?"day to go":"days to go")+rateCard27()+hipThrustCard();
-  }
-  if(bid==="brk"){var m=daysTo("2027-03-08");return card("#0891b2,#0e7490","Maintenance break \u00B7 week "+wk+" of 2","Eat more, train the same",["About 2,200 kcal","Protein 130g+"].concat(chips),"Next: fat loss 2 from 8 Mar.",m,m===1?"day to go":"days to go")+hipThrustCard();}
-  return card("#059669,#047857","Hold and build","Maintenance, glutes first",["About 2,200 kcal","Protein 130g+"].concat(chips),"Choose your next step: hold, build glutes, or another short fat-loss phase.",null,"")+hipThrustCard();
+function phasePanel27(bid,b,c,daysTo){
+  var wk=getWeek(c,b),fl=bid==="fl1"||bid==="fl2",to={fl1:["2027-02-22","break"],brk:["2027-03-08","phase 2"],fl2:["2027-05-03","reassess"]}[bid],n=to?daysTo(to[0]):0;
+  var pct=to?Math.max(2,Math.min(100,(1-n/(b.weeks*7))*100)):0;
+  return'<div id="phase-line" style="background:rgba(255,255,255,0.55);border-radius:14px;padding:12px 16px;margin-bottom:12px;border:0.5px solid rgba(180,160,190,0.15)"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:700;color:#3D2E4A">'+(to?"Week "+wk+" of "+b.weeks:"Hold and build")+'</span>'
+    +(to?'<span style="font-size:12px;color:#A898B0">'+n+(n===1?" day":" days")+" to "+to[1]+'</span>':'')+'</div>'
+    +(to?'<div style="height:5px;background:rgba(180,160,190,0.18);border-radius:3px;overflow:hidden;margin-top:9px"><div style="height:100%;width:'+pct.toFixed(0)+'%;background:#6B5B8A;border-radius:3px"></div></div>':'')+'</div>'
+    +(fl?rateCard27():"")+hipThrustCard();
 }
 
 function getPlan(date){
@@ -1393,7 +1391,7 @@ function coachPhasePanel(){
   }
   function card(grad,eyebrow,title,chips,note,count,countLabel){return compactCard({grad:grad,eyebrow:eyebrow,title:title,chips:chips,note:note,count:count,countLabel:countLabel});}
   var KCAL_CUT="1,700 / 1,600 kcal",PROT="Protein 150g+";
-  if(isP27(c))return phasePanel27(bid,b,c,daysTo,card,stepsChip);
+  if(isP27(c))return phasePanel27(bid,b,c,daysTo);
   if(bid==="p1"){
     var dl=isDeloadWk(currentDate),push=c>=parseLocal("2026-12-08"),n=push?daysTo("2026-12-28"):daysTo("2026-12-08");
     if(isXmas(c))return card('#C4607A,#A04060','Phase 1 \u00B7 Christmas','Maintenance to 26\u00A0Dec',
@@ -2791,7 +2789,7 @@ function hCard(inner,extra){return'<div style="background:rgba(255,255,255,0.72)
 function hHead(t,right,onclick){return'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#A898B0">'+t+'</div>'+(right?'<div '+(onclick?'onclick="'+onclick+'" ':'')+'style="font-size:11.5px;color:#7A6B8A;'+(onclick?'cursor:pointer;font-weight:600;color:#6B5B8A':'')+'">'+right+'</div>':'')+'</div>';}
 
 // Milestones across the two fat-loss phases
-var H_MILES=[{ds:"2027-01-18",short:"18 Jan",label:"Check",name:"your three-week check"},{ds:"2027-02-22",short:"22 Feb",label:"Break",name:"your maintenance break"},{ds:"2027-03-08",short:"8 Mar",label:"Phase 2",name:"fat loss 2"},{ds:"2027-05-03",short:"3 May",label:"Reassess",name:"the reassess point"}];
+var H_MILES=[{ds:"2027-01-18",short:"18 Jan",label:"Check",name:"your three-week check"},{ds:"2027-02-22",short:"22 Feb",label:"Break",name:"your maintenance break"},{ds:"2027-03-08",short:"8 Mar",label:"Phase 2",name:"phase 2"},{ds:"2027-05-03",short:"3 May",label:"Reassess",name:"the reassess point"}];
 var H_START=PLAN27;
 
 function renderDashboard(){
