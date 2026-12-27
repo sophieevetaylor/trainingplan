@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="header">
-  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.0</div>
+  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.1</div>
   <div class="nav">
     <button id="prev">&#8592;</button>
     <div class="date-display" id="dateDisplay"></div>
@@ -230,6 +230,7 @@ function plan27(date,b,w){
   else if(d===5){o.str=P27.D();o.optional=true;o.notes.push("FLEXIBLE. Monday, Tuesday and Thursday already make a successful week, so this one is a bonus.");}
   else if(d===6){var m=longRunMin(n);o.run={type:"Long easy run",km:kmFor(m),min:m+" min",pace:"By feel, 5:50/km or slower",int:"HR under 155",note:(n%4===0?"Shorter week on purpose. Let your legs catch up.":m>=75?"75 min is the cap. Don\u2019t build past it.":"Building about 5 min a week, up to 75.")+" Keep it conversational."};o.notes.push(b.id==="fl1"||b.id==="fl2"?"Food is 2,000 kcal today. The extra goes on toast and a banana before you run.":"Eat your maintenance calories, with carbs before you run.");}
   else{o.notes.push("REST DAY. No step target. A gentle walk is plenty.");}
+  o.sess=o.notes.slice();
   if(gDs(date)===PLAN27)o.notes.unshift("NEW PLAN STARTS. Weigh in, take your measurements and photos, and log your hip thrust. Then leave the plan alone for three weeks.");
   if(gDs(date)===FLY_DAY)o.notes.unshift("Flight day. If the gym doesn\u2019t happen, nothing is lost.");
   if(b.id==="fl1"&&w===4&&d===1)o.notes.unshift("THREE-WEEK CHECK. Open Coach: it tells you whether to change your food.");
@@ -297,7 +298,7 @@ function phasePanel27(bid,b,c,daysTo,card,stepsChip){
 function getPlan(date){
 const b=getBlock(date);if(!b)return{block:null,message:"No training scheduled."};
 const w=getWeek(date,b),d=date.getDay(),p=phase(b.id);
-let run=null,str=null,other=null,notes=[],race=false,spin=false,tmOptional=false,strOptional=false;
+let run=null,str=null,other=null,notes=[],race=false,spin=false,tmOptional=false,strOptional=false,sessNotes=[];
 function week(o){
 const q=o.q||{type:"Easy run",km:"6",pace:"5:50\u20136:10/km",int:"Zone 2",note:""};
 const ek=o.ek||"5\u20136",ep=o.ep||"5:50\u20136:10/km";
@@ -458,9 +459,9 @@ if(push&&date<parseLocal("2026-12-14"))notes.push("THE PUSH STARTS. You\u2019ve 
 if(xm)notes.push(date.getDate()===25?"CHRISTMAS DAY. Maintenance today (2,100 kcal), so enjoy it. The run is optional; a walk counts.":"CHRISTMAS MAINTENANCE, 24 to 26 Dec: 2,100 / 2,000 kcal, sessions as planned. Back on the cut on 27 Dec.");
 notes.push("Steps: "+stepTarget()+".");
 }
-else if(isP27(date)){const t=plan27(date,b,w);run=t.run;str=t.str;notes=t.notes;strOptional=t.optional;}
+else if(isP27(date)){const t=plan27(date,b,w);run=t.run;str=t.str;notes=t.notes;strOptional=t.optional;sessNotes=t.sess;}
 
-return{block:b,week:w,run,str,other,notes,race,spin,tmOptional,strOptional};
+return{block:b,week:w,run,str,other,notes,race,spin,tmOptional,strOptional,sessNotes};
 }
 
 const FORM={"Dumbbell RDL":{form:"Soft knees, weights close to your thighs. Push your hips back and stop when you feel the stretch or your back starts to round, usually around mid-shin. With a long torso your lower back works harder, so brace first and keep it slow. You should feel glutes and hamstrings, not your back."},"45\u00B0 hip extension":{form:"Set the pad just below your hip crease so you can fold freely. Chin tucked, upper back slightly rounded, feet turned out a little. Lower slowly, then squeeze your glutes to bring your body into a straight line. Stop there: don\u2019t arch at the top."},"Step-up (lean forward)":{form:"Low box, about knee height or below. Lean your chest slightly forward, press through the heel of the top foot and don\u2019t push off the floor. Take 2\u20133 seconds to lower."},"Hamstring curl":{form:"Line your knee up with the machine\u2019s pivot. Hips stay down, curl smoothly, then take 3 seconds on the way back."},"Incline DB press":{form:"Bench at about 30\u00B0. Shoulder blades back and down, elbows about 45\u00B0 from your body. Lower to upper-chest height and press up without shrugging."},"Hip thrust (light)":{form:"Same set-up as Monday: bench at the bottom of your shoulder blades, shins vertical at the top, ribs down. Keep moving with no rest at the bottom."},"Hip thrust (booty builder)":{form:"Pad or bench at the bottom of your shoulder blades. Adjust your feet until your shins are vertical at the top. Chin tucked, ribs down, tuck your pelvis at lockout and squeeze for 2 seconds. If you feel it in your quads, move your feet slightly forward."},"Arm circuit":{form:"Light weights, no swinging. The last few reps should feel hard. If your shoulders pinch on the raises, go lighter and stop just below shoulder height. When both rounds are clean, go up by the smallest dumbbell."},"Banded glute bridge (warm-up)":{form:"Feet flat hip-width. Drive through heels. Squeeze glutes hard at top \u2014 2-sec hold. Don't let knees cave."},"Single-leg glute bridge":{form:"Back flat, one foot planted, other leg extended or knee held to chest. Drive through the planted heel. Hips level \u2014 don't let the free side drop. Squeeze glute at top for 2 sec."},"DB bench press":{form:"Retract shoulder blades \u2014 squeeze them together and down. Slight arch in upper back. Lower DBs to chest, elbows at 45\u00B0. Press up and slightly inward."},"DB shoulder press":{form:"Start with DBs at ear height, palms forward. Press straight up \u2014 don't let the weights drift forward. Brace core, don't arch back. Lower controlled to ear level."},"Pallof press":{form:"Stand side-on to cable at chest height. Hold handle at chest. Press straight out \u2014 resist the rotation. Arms fully extended, hold 1 sec, return. Your core is fighting the cable's pull."},"Dead bug":{form:"Back flat, arms straight up, knees at 90\u00B0. Press lower back into the floor \u2014 it must NOT leave the ground. Extend opposite arm and leg simultaneously. Breathe out as you extend."},"Banded clamshells (warm-up)":{form:"Side-lying, band above knees, heels together. Open top knee like a clamshell \u2014 rotate from the hip, not lower back. Keep hips stacked vertically. Slow and controlled."},"Romanian deadlift":{form:"Feet hip-width, soft knees locked in position. Push hips BACK \u2014 bar slides down your thighs. Feel the hamstring stretch. Back stays flat \u2014 the moment it rounds, that's your range. Drive hips forward to return."},"Cable kickback":{form:"Face the cable, ankle strap on. Slight forward lean, brace core. Extend leg straight back \u2014 squeeze glute at top. Don't arch lower back to get more range. Controlled, no swinging."},"Nordic curl eccentric":{form:"Kneel on a pad, anchor ankles. Hands ready to catch yourself. Slowly lower body forward \u2014 fight gravity with hamstrings for 5-sec count. Push back up with hands. Training the lowering phase only."},"Lat pulldown":{form:"Grip just wider than shoulders. Lean back ~15\u00B0. Pull bar to upper chest \u2014 lead with elbows, drive them down and back. Squeeze shoulder blades at the bottom. Control the return."},"Seated cable row":{form:"Sit tall, slight knee bend. Pull handle to lower ribcage \u2014 drive elbows straight back. Squeeze shoulder blades 1 sec. Don't lean back to cheat. Torso stays still."},"Bird dog":{form:"All fours, wrists under shoulders, knees under hips. Extend opposite arm and leg \u2014 reach long. Keep hips level (don't let them rotate or drop). Pause 2 sec extended, return controlled."},"Banded lateral walks":{form:"Band just above knees (or ankles for harder). Quarter-squat position \u2014 stay low throughout. Step sideways, leading with the heel. Keep toes forward, don't let knees cave."},"Single-leg hip thrust":{form:"Shoulder blades on bench, one foot planted. Drive through heel. At the top:ribs down, squeeze glute, hold 1\u20132 sec. Keep hips level. If you feel it in your lower back, reset your pelvis."},"Single-leg hip thrust (weighted)":{form:"Same as bodyweight version but with a plate on your hip. Shoulder blades on bench, one foot planted. Drive through heel, squeeze at top with posterior pelvic tilt. Hold 1\u20132 sec."},"Step-ups (low box)":{form:"Forward lean of ~20\u00B0 \u2014 this shifts the load onto your glute instead of your quad. Step up driving through the heel of the working leg. Do NOT push off the back foot \u2014 that is cheating. Stand fully, squeeze glute, then lower controlled."},"Frog pumps":{form:"Lie on back, soles of feet together, knees out wide like a frog. Drive hips up squeezing glutes hard at top. Short range of motion \u2014 this is about the squeeze, not the height. High reps, constant tension."},"Plank variations":{form:"Start with standard forearm plank. Progress to shoulder taps, plank walks, or plank with leg lift. Key cue for all:pelvis tucked, glutes engaged, no hip rocking side to side."},"Abductor machine":{form:"Sit tall or lean your chest forward ~30\u00B0 (forward lean biases the upper glute/medius). Push the pads out with your glutes, pause and squeeze at the widest point, then return slowly \u2014 don\'t let them slam back."},"Donkey kick":{form:"Ankle strap or band. Slight forward lean, brace the core. Drive the heel straight back and up using the glute \u2014 don\'t arch the lower back to get more height. Squeeze hard at the top, slow return."},"DB lateral raise":{form:"Slight bend in the elbows, lead with the elbows not the hands. Raise to shoulder height \u2014 no higher, no swinging or momentum. Pinky slightly higher than thumb. Lower under control over 2 sec."},"Rear delt fly":{form:"Hinge forward or use the cable/pec-deck reversed. Lead with the elbows, squeeze the shoulder blades together at the back. Keep the neck relaxed and don\'t use the traps \u2014 think \u2018pour water from the elbows\u2019."},"Cable crunch":{form:"Kneel facing the cable, rope behind the head. Crunch from the abs \u2014 curl the ribcage toward the pelvis, hips stay still. It\'s a short range: round the spine, don\'t just hinge at the hips. Slow back up."},"Ab crunch machine":{form:"Set the pads snug, hands relaxed on the grips \u2014 don\u2019t pull with the arms. Exhale and crunch the ribcage toward the pelvis; the machine moves because your abs shorten, not because you lean. 3-sec negative on the way back, stop short of fully resting the stack between reps."},"Banded lateral walk":{form:"Band just above the knees (or ankles for harder). Quarter-squat position \u2014 stay low throughout. Step sideways leading with the heel, keep toes forward and don\'t let the knees cave in."},};
@@ -1082,8 +1083,13 @@ movedIn.forEach(item=>{if(seenTypes[item.type])return;seenTypes[item.type]=true;
 
 html+=renderBridalArms();
 
+if(plan.sessNotes&&plan.sessNotes.length){
+const mt=plan.str?"str":plan.run?"run":null,gone=mt?movedOut.includes(mt):movedIn.length>0;
+if(gone)plan.notes=plan.notes.filter(n=>!plan.sessNotes.includes(n));
+movedIn.forEach(x=>{if(x.originY===undefined)return;const op=getPlan(new Date(x.originY,x.originM,x.originD,12,0,0));if(x.type===(op.str?"str":"run"))plan.notes=(op.sessNotes||[]).concat(plan.notes);});
+}
 if(plan.notes&&plan.notes.length){html+='<div class="notes-card"><div class="notes-title">\uD83D\uDCDD Notes</div>'+plan.notes.map(function(n){return'<div class="notes-text">'+n+'</div>';}).join('')+'</div>';}
-if(!plan.run&&!plan.str&&!plan.other&&!plan.spin&&(!plan.notes||!plan.notes.length)&&!movedIn.length){if(plan.block){html+='<div class="rest-card"><div class="rest-icon">\uD83D\uDE34</div><div class="rest-title">Rest Day</div><div class="rest-sub">Recovery is training. Foam roll, stretch, eat well.</div></div>'}else{html+='<div class="rest-card"><div class="rest-title">'+(plan.message||"No training scheduled.")+'</div><div class="rest-sub">Navigate to Apr 2026 \u2013 Dec 2027</div></div>'}}
+if((!plan.run||movedOut.includes("run"))&&(!plan.str||movedOut.includes("str"))&&!plan.other&&!plan.spin&&(!plan.notes||!plan.notes.length)&&!movedIn.length){if(plan.block){html+='<div class="rest-card"><div class="rest-icon">\uD83D\uDE34</div><div class="rest-title">Rest Day</div><div class="rest-sub">Recovery is training. Foam roll, stretch, eat well.</div></div>'}else{html+='<div class="rest-card"><div class="rest-title">'+(plan.message||"No training scheduled.")+'</div><div class="rest-sub">Navigate to Apr 2026 \u2013 Dec 2027</div></div>'}}
 $("content").innerHTML=html+(renderAddedSessions()||"")+('<button class="add-session-btn" onclick="showAddSessionModal()">\uFF0B Add a session</button>')+'<div class="steps-card"><div class="steps-left"><div class="steps-header">\uD83D\uDC5F Daily Steps</div><div class="steps-target">Target: '+stepTarget()+'</div><div class="steps-target" id="phone-steps-line" style="display:none;margin-top:2px"></div></div>'+(isP27(currentDate)&&!gTargetNum(currentDate)?"":'<div class="run-check-row" style="margin:0;padding:0;border:none;flex-shrink:0" onclick="toggleSteps()"><div class="run-check-box" id="steps-check"></div><div class="run-check-label" id="steps-label">Hit '+stepTarget()+'</div></div>')+'</div><div class="steps-card" style="background:rgba(107,150,190,0.06);border-color:rgba(107,150,190,0.18)"><div class="steps-left"><div class="steps-header" style="color:#4A7A9E">\uD83D\uDCA7 Water</div><div class="steps-target">Target: 2L today</div></div><div class="run-check-row" onclick="toggleWater()"><div class="run-check-box" id="water-check"></div><div class="run-check-label" id="water-label">Hit 2L+ water</div></div>';
 function restoreSteps(){var s=getState();var ch=$("steps-check"),lb=$("steps-label");if(!ch)return;if(s.steps){ch.classList.add("done");lb.classList.add("done");lb.textContent=stepTarget()+" \u2713"+(s.stepsPhone?" (phone)":"");}}
 function restoreWater(){var s=getState();var ch=$("water-check"),lb=$("water-label");if(!ch)return;if(s.water){ch.classList.add("done");lb.classList.add("done");lb.textContent="2L+ water \u2713";}}
@@ -1097,7 +1103,7 @@ function nav(n){const d=new Date(currentDate);d.setDate(d.getDate()+n);currentDa
 $("prev").onclick=()=>nav(-1);$("next").onclick=()=>nav(1);
 function setActiveTab(id){["goHome","goToday","goCoach","goHealth"].forEach(b=>{$(b).classList.remove("active")});$(id).classList.add("active")}
 $("goToday").onclick=()=>{const n=new Date();currentDate=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12,0,0);viewMode="day";render();setActiveTab("goToday");window.scrollTo({top:0,behavior:"smooth"})};
-$("goHome").onclick=()=>{viewMode="home";render();setActiveTab("goHome");window.scrollTo({top:0,behavior:"smooth"})};
+$("goHome").onclick=()=>{hEdit=false;hSel=null;viewMode="home";render();setActiveTab("goHome");window.scrollTo({top:0,behavior:"smooth"})};
 $("goCoach").onclick=()=>{viewMode="coach";render();setActiveTab("goCoach");window.scrollTo({top:0,behavior:"smooth"})};
 $("goHealth").onclick=()=>goHealthTab();
 const RACES2=[{name:"May 3 HM",date:new Date(2026,4,3,12,0,0)},{name:"City2Surf",date:new Date(2026,7,9,12,0,0)},{name:"A-Race HM",date:new Date(2026,9,25,12,0,0)}];
@@ -1201,7 +1207,7 @@ render();
 function movedKeyFor(d){return"tp-moved-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function getMovedOut(d){try{return JSON.parse(localStorage.getItem(movedKeyFor(d))||"[]").filter(x=>x.action==="removed").map(x=>x.type)}catch(e){return[]}}
 function getMovedIn(d){try{return JSON.parse(localStorage.getItem(movedKeyFor(d))||"[]").filter(x=>x.action==="added")}catch(e){return[]}}
-function moveSession(y,m,d){if(!moveTarget||!moveSourceDate)return;const src=moveSourceDate;try{const fk=movedKeyFor(src);let fm=JSON.parse(localStorage.getItem(fk)||"[]");const ea=fm.find(x=>x.type===moveTarget.type&&x.action==="added");let ty,tm2,td;if(ea&&ea.originY!==undefined){ty=ea.originY;tm2=ea.originM;td=ea.originD;fm=fm.filter(x=>!(x.type===moveTarget.type&&x.action==="added"))}else{ty=src.getFullYear();tm2=src.getMonth();td=src.getDate();fm=fm.filter(x=>!(x.type===moveTarget.type&&x.action==="removed"));fm.push({type:moveTarget.type,label:moveTarget.label,action:"removed"})}localStorage.setItem(fk,JSON.stringify(fm));const toDate=new Date(y,m,d,12,0,0),tk=movedKeyFor(toDate);let tms=JSON.parse(localStorage.getItem(tk)||"[]");tms=tms.filter(x=>!(x.type===moveTarget.type&&x.action==="added"));tms.push({type:moveTarget.type,label:moveTarget.label,action:"added",originY:ty,originM:tm2,originD:td});localStorage.setItem(tk,JSON.stringify(tms))}catch(e){}closeMoveModal();render()}
+function moveSession(y,m,d){if(!moveTarget||!moveSourceDate)return;var msg=mvMove(moveSourceDate,new Date(y,m,d,12,0,0),moveTarget.type);closeMoveModal();if(msg)showToast(msg);render()}
 
 function addedSessionsKey(d){return"tp-added-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function getAddedSessions(d){try{return JSON.parse(localStorage.getItem(addedSessionsKey(d))||"[]")}catch(e){return[]}}
@@ -1774,12 +1780,12 @@ function phoneBackfill(){
 }
 
 function gSessions(d){
-  var p=getPlan(d),mo=getMovedOut(d),mi=getMovedIn(d),ad=getAddedSessions(d),str=null,run=null;
-  if(p.str&&mo.indexOf("str")<0)str=p.str.name;
+  var p=getPlan(d),mo=getMovedOut(d),mi=getMovedIn(d),ad=getAddedSessions(d),str=null,run=null,opt=false,strAdd=false,runAdd=false;
+  if(p.str&&mo.indexOf("str")<0){str=p.str.name;opt=!!p.strOptional;}
   if(p.run&&mo.indexOf("run")<0)run=p.run.type;
-  mi.forEach(function(x){if(x.originY===undefined)return;var op=getPlan(new Date(x.originY,x.originM,x.originD,12,0,0));if(x.type==="str"&&!str&&op.str)str=op.str.name;if(x.type==="run"&&!run&&op.run)run=op.run.type;});
-  ad.forEach(function(a){if(!str&&/^str[A-D]$/.test(a.type))str="Strength "+a.type.slice(3);if(!run&&a.type==="easyRun")run="Easy run";if(!run&&a.type==="longRun")run="Long run";});
-  return{str:str,run:run};
+  mi.forEach(function(x){if(x.originY===undefined)return;var op=getPlan(new Date(x.originY,x.originM,x.originD,12,0,0));if(x.type==="str"&&!str&&op.str){str=op.str.name;opt=!!op.strOptional;}if(x.type==="run"&&!run&&op.run)run=op.run.type;});
+  ad.forEach(function(a){if(!str&&/^str[A-D]$/.test(a.type)){str="Strength "+a.type.slice(3);strAdd=true;}if(!run&&a.type==="easyRun"){run="Easy run";runAdd=true;}if(!run&&a.type==="longRun"){run="Long run";runAdd=true;}});
+  return{str:str,run:run,opt:opt,strAdd:strAdd,runAdd:runAdd};
 }
 function gShort(n){return String(n||"").split(" \u2013 ")[0];}
 function gGuidance(lv,s,ds){
@@ -2565,7 +2571,7 @@ function iAdherence(D){
   D.slice(-43,-1).forEach(function(x){
     var s=gSessions(x.d),p=getPlan(x.d),st=x.st||{},ty=x.acts.map(function(a){return a.sport_type||a.type||"";}).join(" ");
     var lifted=!!(x.ex&&Object.keys(x.ex).some(function(k){return parseFloat(x.ex[k]&&x.ex[k].w)>0;}));
-    if(s.str&&(!p.strOptional||st.str||lifted)){T.str.p++;if(st.str||lifted)T.str.d++;}
+    if(s.str&&(!s.opt||st.str||lifted)){T.str.p++;if(st.str||lifted)T.str.d++;}
     if(s.run){T.run.p++;if(st.run||/run/i.test(ty))T.run.d++;}
     if(p.spin){T.spin.p++;if(st.spin||/ride|spin/i.test(ty))T.spin.d++;}
     if(/pilates/i.test(p.other||"")){T.pil.p++;if(st.pil||/pilates/i.test(ty))T.pil.d++;}
@@ -2630,6 +2636,119 @@ function gInsightsCard(){
   return gCard("\uD83D\uDCA1 Insights",R.found.length?R.found.length+" found":"building",h);
 }
 
+// ===== Moving sessions. A day holds at most one session of each type, so moving onto a full day swaps the two. =====
+function mvHasPlan(d,t){var p=getPlan(d);return t==="pilates"?/pilates/i.test(p.other||""):!!p[t];}
+function mvRaw(d){try{return JSON.parse(localStorage.getItem(movedKeyFor(d))||"[]")}catch(e){return[]}}
+// Which day's planned session sits on day d (null = none)
+function mvSlot(d,t){
+  var x=getMovedIn(d).filter(function(y){return y.type===t&&y.originY!==undefined;})[0];
+  if(x)return new Date(x.originY,x.originM,x.originD,12,0,0);
+  return mvHasPlan(d,t)&&getMovedOut(d).indexOf(t)<0?hNoon(d):null;
+}
+function mvSetSlot(d,t,o){
+  var L=mvRaw(d).filter(function(y){return y.type!==t;}),own=o&&gDs(o)===gDs(d);
+  if(mvHasPlan(d,t)&&!own)L.push({type:t,label:t,action:"removed"});
+  if(o&&!own)L.push({type:t,label:t,action:"added",originY:o.getFullYear(),originM:o.getMonth(),originD:o.getDate()});
+  if(L.length)localStorage.setItem(movedKeyFor(d),JSON.stringify(L));else localStorage.removeItem(movedKeyFor(d));
+}
+function mvDone(d,t){var s=hState(d);return t==="str"?!!s.str||hLifted(d):t==="run"?!!s.run||hActs(gDs(d)).some(function(a){return/run/i.test(a.sport_type||a.type||"");}):t==="spin"?!!s.spin:!!s.pil;}
+// Returns "" if the move was blocked, otherwise what happened
+function mvMove(src,dst,t){
+  var a=mvSlot(src,t),b=mvSlot(dst,t);if(!a||gDs(src)===gDs(dst))return"";
+  if(b&&mvDone(dst,t)){showToast(I_DAY[dst.getDay()]+"\u2019s is already done");return"";}
+  mvSetSlot(dst,t,a);mvSetSlot(src,t,b);
+  return b?"Swapped with "+I_DAY[dst.getDay()]:"Moved to "+I_DAY[dst.getDay()];
+}
+// ----- Home editor: tap a session then a day, or drag it -----
+var hEdit=false,hSel=null,hWk=0,hUndo=null,hMsg="",hDrag=null;
+function hEditOn(on){hEdit=on;hSel=null;hUndo=null;hMsg="";hWk=0;renderDashboard();}
+function hWkSet(n){hWk=n;hSel=null;hUndo=null;hMsg="";renderDashboard();}
+function hMon(){var m=hNoon(new Date());m.setDate(m.getDate()-((m.getDay()+6)%7)+hWk*7);return m;}
+function hTypeOf(x){return x.k==="pil"?"pilates":x.k;}
+function hSnap(ds){var o={};ds.forEach(function(s){var d=parseLocal(s);[movedKeyFor(d),addedSessionsKey(d)].forEach(function(k){o[k]=localStorage.getItem(k);});});return o;}
+function hUndoMove(){if(!hUndo)return;Object.keys(hUndo).forEach(function(k){if(hUndo[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,hUndo[k]);});hUndo=null;hSel=null;hMsg="Undone";renderDashboard();}
+function hDrop(sel,ds){
+  var src=parseLocal(sel.ds),dst=parseLocal(ds),snap=hSnap([sel.ds,ds]),msg="";
+  if(sel.ds!==ds){
+    if(sel.t==="added"){
+      var A=getAddedSessions(src),it=A.splice(sel.i,1)[0];
+      if(it){var B=getAddedSessions(dst);B.push(it);localStorage.setItem(addedSessionsKey(src),JSON.stringify(A));localStorage.setItem(addedSessionsKey(dst),JSON.stringify(B));msg="Moved to "+I_DAY[dst.getDay()];}
+    }else msg=mvMove(src,dst,sel.t);
+  }
+  if(msg){hUndo=snap;hMsg=msg;}
+  hSel=null;renderDashboard();
+}
+function hPick(ds,t,i){hSel=hSel&&hSel.ds===ds&&hSel.t===t&&hSel.i===i?null:{ds:ds,t:t,i:i};renderDashboard();}
+function hRowTap(ds){if(hSel)hDrop(hSel,ds);}
+// Back to the standard week. Sessions swapped with another week stay where you put them.
+function hReset(){
+  var m=hMon(),days=[],i;for(i=0;i<7;i++){var d=new Date(m);d.setDate(d.getDate()+i);days.push(d);}
+  var keys=days.map(gDs),snap=hSnap(keys),n=0;
+  ["str","run","spin","pilates"].forEach(function(t){
+    var placed=days.map(function(d){return mvSlot(d,t);}),clean=placed.every(function(o){return!o||keys.indexOf(gDs(o))>=0;});
+    var planned=days.filter(function(d){return mvHasPlan(d,t);}).length;
+    if(!clean||placed.filter(Boolean).length!==planned||days.some(function(d,j){return mvDone(d,t)&&placed[j]&&gDs(placed[j])!==keys[j];}))return;
+    days.forEach(function(d){mvSetSlot(d,t,mvHasPlan(d,t)?d:null);});n++;
+  });
+  hUndo=n?snap:null;hMsg=n?"Back to the standard week":"Can\u2019t reset: a moved session is done, deleted or in another week";hSel=null;renderDashboard();
+}
+// One gentle nudge when a move works against the plan
+function hWarn(days){
+  var pos={};days.forEach(function(d,i){var s=gSessions(d);if(/Strength A/.test(s.str||""))pos.A=i;if(/Strength C/.test(s.str||""))pos.C=i;if(/long/i.test(s.run||""))pos.L=i;});
+  if(!isP27(days[6]))return"";
+  if(pos.A!=null&&pos.C!=null&&Math.abs(pos.A-pos.C)===1)return"Your two glute days are back to back. A day between them works better.";
+  if(pos.A!=null&&pos.L===pos.A-1)return"Your long run is the day before heavy glutes, so your legs may be tired.";
+  if(pos.L!=null&&days[pos.L].getDay()!==6)return"Long run moved: in the food app, tap \u201CLong run day\u201D on "+I_DAY[days[pos.L].getDay()]+" and \u201CEvery day\u201D on Saturday.";
+  return"";
+}
+function hEditor(){
+  var m=hMon(),ts=gDs(),days=[],h="",moved=false;
+  for(var i=0;i<7;i++){var d=new Date(m);d.setDate(d.getDate()+i);days.push(d);}
+  var seg=function(n,l){return'<button onclick="hWkSet('+n+')" style="border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;-webkit-appearance:none;'+(hWk===n?'background:#fff;color:#3D2E4A;box-shadow:0 1px 2px rgba(0,0,0,.08)':'background:none;color:#7A6B8A')+'">'+l+'</button>';};
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="background:rgba(180,160,190,0.18);border-radius:10px;padding:2px">'+seg(0,"This week")+seg(1,"Next week")+'</div><button onclick="hEditOn(false)" style="background:#6B5B8A;color:#fff;border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;-webkit-appearance:none">Done</button></div>';
+  h+='<div style="font-size:12.5px;color:'+(hSel?'#6B5B8A':'#7A6B8A')+';font-weight:'+(hSel?700:400)+';margin-bottom:8px">'+(hSel?"Now tap the day you want it on":"Tap a session, then a day. Or drag it.")+'</div>';
+  days.forEach(function(d){
+    var ds=gDs(d),S=hSessions(d),isT=ds===ts,src=hSel&&hSel.ds===ds,tgt=hSel&&!src,ai=0;
+    if(mvRaw(d).length)moved=true;
+    var chips=S.map(function(x){
+      var t=x.added?"added":hTypeOf(x),ix=x.added?ai++:0,on=src&&hSel.t===t&&hSel.i===ix;
+      return'<div '+(x.done?'':'class="mv-chip" data-ds="'+ds+'" data-t="'+t+'" data-i="'+ix+'" role="button" ')+'style="display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;'
+        +(x.done?'background:rgba(91,138,94,0.16);color:#3D7A50':on?'background:#6B5B8A;color:#fff;box-shadow:0 3px 10px rgba(107,91,138,0.35)':'background:#fff;color:#3D2E4A;border:1px solid rgba(107,91,138,0.25);cursor:pointer')+'">'+(x.done?'\u2713':x.ic)+' '+gEsc(x.name)+(x.done?'':'<span style="opacity:.35;margin-left:2px">\u2807</span>')+'</div>';}).join("");
+    var same=tgt&&hSel.t!=="added"&&mvSlot(d,hSel.t);
+    h+='<div class="mv-row" data-ds="'+ds+'" onclick="hRowTap(\''+ds+'\')" style="display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px;margin-bottom:5px;border-radius:13px;'
+      +(tgt?'background:rgba(107,91,138,0.09);outline:1.5px dashed rgba(107,91,138,0.45);outline-offset:-1.5px;cursor:pointer':isT?'background:rgba(107,91,138,0.09)':'background:rgba(180,160,190,0.08)')+'">'
+      +'<div style="width:38px;flex-shrink:0;text-align:center"><div style="font-size:11.5px;font-weight:800;color:'+(isT?'#6B5B8A':'#4A3D5A')+'">'+days3(d)+'</div><div style="font-size:11px;color:#A898B0">'+d.getDate()+'</div></div>'
+      +'<div style="flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center">'+(chips||'<span style="font-size:12px;color:#B8A5C0">Rest</span>')+'</div>'
+      +(tgt?'<span style="font-size:11.5px;font-weight:700;color:#6B5B8A;flex-shrink:0">'+(same?'\u21C4 Swap':'Move here')+'</span>':'')+'</div>';
+  });
+  var w=hWarn(days);
+  if(w)h+='<div style="font-size:12px;color:#8A6528;background:rgba(184,136,62,0.1);border-radius:10px;padding:9px 12px;line-height:1.45;margin-top:8px">\uD83D\uDCA1 '+w+'</div>';
+  var link='background:none;border:none;font-size:12.5px;font-weight:700;padding:10px 4px;-webkit-appearance:none;';
+  if(hMsg||moved)h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;min-height:38px"><span style="font-size:12.5px;color:#3D7A50;font-weight:600">'+gEsc(hMsg)+(hUndo?' <button onclick="hUndoMove()" style="'+link+'color:#6B5B8A">Undo</button>':'')+'</span>'+(moved?'<button onclick="hReset()" style="'+link+'color:#A898B0">Reset week</button>':'')+'</div>';
+  return hCard(hHead("Move sessions","")+h);
+}
+function days3(d){return["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()];}
+// Drag works with finger or mouse; a press that doesn't travel counts as a tap
+(function(){
+  var rowAt=function(x,y){var e=document.elementFromPoint(x,y);return e&&e.closest?e.closest(".mv-row"):null;};
+  function end(e,drop){var g=hDrag;if(!g||e.pointerId!==g.id)return;hDrag=null;if(g.ghost)g.ghost.remove();if(g.over)g.over.style.boxShadow="";
+    if(!drop){renderDashboard();return;}
+    if(!g.ghost){if(hSel&&hSel.ds!==g.ds)hDrop(hSel,g.ds);else hPick(g.ds,g.t,g.i);return;}
+    var r=rowAt(e.clientX,e.clientY);if(r)hDrop({ds:g.ds,t:g.t,i:g.i},r.getAttribute("data-ds"));else renderDashboard();}
+  document.addEventListener("pointerdown",function(e){var c=e.target.closest&&e.target.closest(".mv-chip");if(!c||hDrag||(e.button||0)!==0)return;
+    hDrag={id:e.pointerId,el:c,ds:c.getAttribute("data-ds"),t:c.getAttribute("data-t"),i:+c.getAttribute("data-i"),x:e.clientX,y:e.clientY,ghost:null,over:null};});
+  document.addEventListener("pointermove",function(e){var g=hDrag;if(!g||e.pointerId!==g.id)return;
+    if(!g.ghost){if(Math.abs(e.clientX-g.x)+Math.abs(e.clientY-g.y)<9)return;
+      var b=g.el.getBoundingClientRect();g.dx=g.x-b.left;g.dy=g.y-b.top;g.ghost=g.el.cloneNode(true);g.ghost.className="";g.ghost.style.cssText+=";position:fixed;z-index:300;pointer-events:none;margin:0;background:#6B5B8A;color:#fff;box-shadow:0 8px 24px rgba(61,46,74,0.35);width:"+b.width+"px;box-sizing:border-box";document.body.appendChild(g.ghost);g.el.style.opacity=".3";}
+    g.ghost.style.left=(e.clientX-g.dx)+"px";g.ghost.style.top=(e.clientY-g.dy)+"px";
+    if(e.clientY<150)window.scrollBy(0,-8);else if(e.clientY>window.innerHeight-70)window.scrollBy(0,8);
+    var r=rowAt(e.clientX,e.clientY);if(r!==g.over){if(g.over)g.over.style.boxShadow="";if(r)r.style.boxShadow="inset 0 0 0 2px #6B5B8A";g.over=r;}});
+  document.addEventListener("pointerup",function(e){end(e,true);});
+  document.addEventListener("pointercancel",function(e){end(e,false);});
+  // The browser fires a click after pointerup; chips are fully handled above
+  document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".mv-chip")){e.stopPropagation();e.preventDefault();}},true);
+})();
+
 // ===== Home: one screen for today, this week, the cut, and what the data says =====
 var hWeekOpen=false,hStravaReq=false;
 function hDate(ds){var d=parseLocal(ds);return d.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];}
@@ -2644,11 +2763,11 @@ function hLifted(d){try{var x=JSON.parse(localStorage.getItem("tp-exlog-"+iKey(d
 function hSessions(d){
   var s=gSessions(d),p=getPlan(d),st=hState(d),mo=getMovedOut(d),acts=hActs(gDs(d)),ty=acts.map(function(a){return(a.sport_type||a.type||"")+" "+(a.name||"");}).join(" ");
   var out=[];
-  if(s.str)out.push({k:"str",ic:"\uD83D\uDCAA",name:isP27(d)?(s.str.split(" \u2013 ")[1]||s.str):gShort(s.str),opt:!!p.strOptional,done:!!(st.str||hLifted(d))});
-  if(s.run)out.push({k:"run",ic:"\uD83C\uDFC3\u200D\u2640\uFE0F",name:s.run.replace(/\s*\(.*\)$/,""),done:!!(st.run||/run/i.test(ty))});
+  if(s.str&&!s.strAdd)out.push({k:"str",ic:"\uD83D\uDCAA",name:isP27(d)?(s.str.split(" \u2013 ")[1]||s.str):gShort(s.str),opt:s.opt,done:!!(st.str||hLifted(d))});
+  if(s.run&&!s.runAdd)out.push({k:"run",ic:"\uD83C\uDFC3\u200D\u2640\uFE0F",name:s.run.replace(/\s*\(.*\)$/,""),done:!!(st.run||/run/i.test(ty))});
   if(p.spin&&mo.indexOf("spin")<0)out.push({k:"spin",ic:"\uD83D\uDEB4\u200D\u2640\uFE0F",name:"Cardio",done:!!(st.spin||/ride|spin|cycl/i.test(ty))});
   if(/pilates/i.test(p.other||"")&&mo.indexOf("pilates")<0)out.push({k:"pil",ic:"\uD83E\uDDD8\u200D\u2640\uFE0F",name:"Pilates",done:!!(st.pil||/pilates/i.test(ty))});
-  getAddedSessions(d).forEach(function(a){var run=/run/i.test(a.type);out.push({k:a.type,ic:run?"\uD83C\uDFC3\u200D\u2640\uFE0F":/spin/i.test(a.type)?"\uD83D\uDEB4\u200D\u2640\uFE0F":/pilates/i.test(a.type)?"\uD83E\uDDD8\u200D\u2640\uFE0F":"\uD83D\uDCAA",name:({strA:"Strength A",strB:"Strength B",strC:"Strength C",strD:"Strength D",easyRun:"Easy run",longRun:"Long run",spin:"Spin",pilates:"Pilates",treadmill:"Treadmill"})[a.type]||a.type,done:run?!!st.run:false,added:true});});
+  getAddedSessions(d).forEach(function(a){var run=/run/i.test(a.type);out.push({k:a.type,ic:run?"\uD83C\uDFC3\u200D\u2640\uFE0F":/spin/i.test(a.type)?"\uD83D\uDEB4\u200D\u2640\uFE0F":/pilates/i.test(a.type)?"\uD83E\uDDD8\u200D\u2640\uFE0F":"\uD83D\uDCAA",name:({strA:"Strength A",strB:"Strength B",strC:"Strength C",strD:"Strength D",easyRun:"Easy run",longRun:"Long run",spin:"Spin",pilates:"Pilates",treadmill:"Treadmill"})[a.type]||a.type,done:run?!!st.run:/^str/.test(a.type)?!!(st.str||hLifted(d)):false,added:true});});
   return out;
 }
 function hRing(pct,col,big,small,label,onclick){
@@ -2676,6 +2795,7 @@ var H_MILES=[{ds:"2027-01-18",short:"18 Jan",label:"Check",name:"your three-week
 var H_START=PLAN27;
 
 function renderDashboard(){
+  if(hDrag&&hDrag.ghost)return; // don't redraw under a finger mid-drag
   try{renderHome();}catch(e){console.error("home failed",e);renderDashboardClassic();}
 }
 function renderHome(){
@@ -2720,8 +2840,9 @@ function renderHome(){
     cols+='<div onclick="hGoDay('+d.getFullYear()+','+d.getMonth()+','+d.getDate()+')" style="flex:1;cursor:pointer;text-align:center;padding:6px 0 7px;border-radius:12px;'+(isT?'background:rgba(107,91,138,0.09);box-shadow:inset 0 0 0 1.5px #6B5B8A':'')+'">'
       +'<div style="font-size:10px;font-weight:700;color:'+(isT?'#6B5B8A':'#A898B0')+'">'+"MTWTFSS".charAt(i)+'</div><div style="font-size:14px;font-weight:'+(isT?800:600)+';color:'+(isT?'#3D2E4A':'#7A6B8A')+';margin-bottom:5px">'+d.getDate()+'</div>'+pips+bar+'</div>';
   }
-  h+=hCard(hHead("This week",done+" of "+plan+" done"+(left?" \u00B7 "+left+" to go":""))+'<div style="display:flex;gap:2px;align-items:flex-start">'+cols+'</div>'
-    +'<div style="display:flex;gap:12px;font-size:10.5px;color:#A898B0;margin-top:8px"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(91,138,94,0.5);margin-right:4px"></span>done</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(180,160,190,0.4);margin-right:4px"></span>to do</span><span>'+(isP27(today)?'dashed = flexible':'bar = phone steps vs target')+'</span></div>');
+  h+=hEdit?hEditor():hCard(hHead("This week",done+" of "+plan+" done"+(left?" \u00B7 "+left+" to go":""))+'<div style="display:flex;gap:2px;align-items:flex-start">'+cols+'</div>'
+    +'<div style="display:flex;gap:12px;font-size:10.5px;color:#A898B0;margin-top:8px"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(91,138,94,0.5);margin-right:4px"></span>done</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(180,160,190,0.4);margin-right:4px"></span>to do</span><span>'+(isP27(today)?'dashed = flexible':'bar = phone steps vs target')+'</span></div>'
+    +'<button onclick="hEditOn(true)" style="width:100%;margin-top:12px;background:rgba(107,91,138,0.1);border:none;border-radius:11px;padding:12px;font-size:13px;font-weight:700;color:#6B5B8A;-webkit-appearance:none">\u21C4 Move sessions</button>');
 
   // ---- Fat-loss timeline ----
   var startD=parseLocal(H_START),endD=parseLocal(H_MILES[H_MILES.length-1].ds),span=(endD-startD)/864e5,pos=function(ds){return Math.max(0,Math.min(100,(parseLocal(ds)-startD)/864e5/span*100));};
