@@ -12,7 +12,7 @@
   --purple:#7c3aed;--purple-l:#a78bfa;--purple-pale:#f5f3ff;
   --amber:#d97706;--amber-l:#fbbf24;--amber-pale:#fffbeb;
   --slate:#1e293b;--slate2:#475569;--slate3:#94a3b8;--slate4:#e2e8f0;
-  --r:16px;
+  --r:16px;--border:#d9d0e3;--gold:#d97706;
   --glass:rgba(255,255,255,0.65);
   --glass-border:rgba(255,255,255,0.5);
   --sh:0 4px 24px rgba(100,50,100,0.08);
@@ -224,7 +224,7 @@ input{font-family:'Inter',sans-serif}
 
   <!-- Calorie banner -->
   <div class="card cal-card">
-    <div class="cal-lbl">Calories consumed</div>
+    <div class="cal-lbl">Today’s calories · planned + eaten</div>
     <div class="cal-row">
       <div>
         <div style="display:flex;align-items:baseline">
@@ -240,7 +240,7 @@ input{font-family:'Inter',sans-serif}
   </div>
 
   <!-- Phase banner -->
-  <div id="phaseBanner" class="card hidden" style="padding:12px 14px;margin-bottom:12px;border-left:4px solid var(--purple)">
+  <div id="phaseBanner" class="card hidden" style="padding:12px 14px;margin:12px 16px 0;border-left:4px solid var(--purple)">
     <div style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--purple)" id="phaseLbl"></div>
     <div style="font-size:12px;color:var(--slate2);line-height:1.55;margin-top:4px" id="phaseNote"></div>
   </div>
@@ -472,7 +472,7 @@ input{font-family:'Inter',sans-serif}
 
   <!-- Block progress -->
   <div class="sec">
-    <div class="sec-hd"><div class="sec-t">8-Week Block</div></div>
+    <div class="sec-hd"><div class="sec-t">Your Phase</div></div>
     <div class="card" style="padding:16px" id="blockProg"></div>
   </div>
 
@@ -492,7 +492,7 @@ input{font-family:'Inter',sans-serif}
       <div style="font-family:'Playfair Display',serif;font-size:48px;color:var(--rose);line-height:1" id="ccStreak">0</div>
       <div>
         <div style="font-size:14px;font-weight:600;color:var(--slate)" id="ccStreakLbl">days hitting protein</div>
-        <div style="font-size:11px;color:var(--slate3);margin-top:3px">145g+ consecutive</div>
+        <div style="font-size:11px;color:var(--slate3);margin-top:3px">130g+ consecutive</div>
       </div>
       <div style="margin-left:auto;font-size:30px" id="ccStreakEm">💤</div>
     </div>
@@ -533,30 +533,56 @@ input{font-family:'Inter',sans-serif}
 
 <script>
 // ── DATA ──────────────────────────────────────────────
-const DT = [
+// 2027 plan starts 28 Dec 2026. Earlier dates keep the targets they had.
+const PLAN27 = '2026-12-28';
+const isP27 = ds => ds >= PLAN27;
+const DT_OLD = [
   {key:'training',lbl:'Training Day', cal:1700,p:150,c:162,f:50,days:[1,2,3,4,5]},
   {key:'rest',    lbl:'Rest Day',     cal:1600,p:155,c:137,f:48,days:[0,6]},
 ];
+const DT_NEW = [
+  {key:'daily',  lbl:'Every day',    cal:1850,p:140,c:195,f:55,days:[0,1,2,3,4,5]},
+  {key:'longrun',lbl:'Long run day', cal:2000,p:140,c:230,f:57,days:[6]},
+];
+const dtList = ds => isP27(ds) ? DT_NEW : DT_OLD;
+const protFloor = ds => isP27(ds) ? 130 : 145;
+const FIBRE = 30;
 
-// ── BLOCK PHASES ──────────────────────────────────────
-// Phase 1 12 Oct–8 Nov (deload 26 Oct–1 Nov) · Phase 2 move 9–22 Nov · Phase 3 23 Nov–7 Dec
-const BLOCK_START = '2026-10-12';
-const BLOCK_END   = '2026-12-07';
-const DEPART      = '2026-12-07';
-
+// ── PHASES ──────────────────────────────────────
+const PHASES = [
+  {key:'fl1',  lbl:'Fat loss 1',        from:'2026-12-28',to:'2027-02-21',next:'maintenance break'},
+  {key:'break',lbl:'Maintenance break', from:'2027-02-22',to:'2027-03-07',next:'fat loss 2'},
+  {key:'fl2',  lbl:'Fat loss 2',        from:'2027-03-08',to:'2027-05-02',next:'reassess'},
+  {key:'hold', lbl:'Hold and build',    from:'2027-05-03',to:'2099-12-31',next:''},
+];
+const phase27 = ds => PHASES.find(p => ds >= p.from && ds <= p.to) || null;
 function phaseFor(ds) {
-  if (ds >= '2026-12-08') return {key:'post',lbl:'Block complete',cal:2100,p:140,c:250,f:62,
-    note:'Block done. Eat at maintenance, keep the loads, hold what you built. Reassess in January.'};
-  if (ds >= '2026-11-23') return null;  // Phase 3 uses the standard deficit targets
-  if (ds >= '2026-11-09') return {key:'move',lbl:'Phase 2 \u00b7 The Move',cal:2100,p:130,c:255,f:62,
-    note:'Maintenance through the NYC move. Protein floor 120g. Coming out at the same weight is the win, not a plateau.'};
-  return null;                          // Phase 1 uses the standard deficit targets
+  const p = phase27(ds);
+  if (p) {
+    if (p.key==='break') return {key:'break',lbl:'Maintenance break',cal:2200,p:140,c:265,f:64,
+      note:'Two weeks at maintenance, same training. Expect 0.5–1.5 kg of water early on. It isn’t fat. Don’t skip this because things are going well.'};
+    if (p.key==='hold') return {key:'hold',lbl:'Hold and build',cal:2200,p:140,c:265,f:64,
+      note:'Fat-loss phases done. Hold here while you decide what’s next.'};
+    return null;
+  }
+  if (ds >= '2026-12-08') return {key:'post',lbl:'Before the new plan',cal:2100,p:140,c:250,f:62,
+    note:'Your new plan starts Monday 28 December.'};
+  if (ds >= '2026-11-23') return null;
+  if (ds >= '2026-11-09') return {key:'move',lbl:'Phase 2',cal:2100,p:130,c:255,f:62,note:'Maintenance.'};
+  return null;
 }
-const isMove = () => cDT.key === 'move';
+const isMaint = () => ['move','break','hold','post'].includes(cDT.key);
 function daysTo(ds, target) {
   return Math.round((new Date(target) - new Date(ds)) / 86400000);
 }
+function addDays(ds, n) { const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+n); return localKey(d); }
 function isDeload(ds) { return ds >= '2026-10-26' && ds <= '2026-11-01'; }
+// Target for any date, including day-type overrides
+function targetFor(ds) {
+  const ph=phaseFor(ds); if(ph) return ph;
+  const L=dtList(ds), ov=localStorage.getItem('dt_nutr_'+ds), dow=new Date(ds+'T12:00:00').getDay();
+  return L.find(d=>d.key===ov) || L.find(d=>d.days.includes(dow)) || L[0];
+}
 
 const FAVS = [
   {emoji:'🥩',name:'200g Lean Mince Beef',p:42,c:0,fat:10,fi:0,kcal:240},
@@ -574,6 +600,8 @@ const FAVS = [
   {emoji:'🌾',name:'Psyllium Husk (2 tsp)',p:0,c:6,fat:0,fi:10,kcal:30},
   {emoji:'🫘',name:'Chia Seeds (1 tbsp)',p:2,c:5,fat:4,fi:4,kcal:60},
   {emoji:'🍚',name:'Jasmine Rice (150g cooked)',p:3,c:33,fat:0,fi:1,kcal:150},
+  {emoji:'🥩',name:'150g Lean Mince Beef',p:32,c:0,fat:8,fi:0,kcal:180},
+  {emoji:'🍚',name:'Jasmine Rice (1 cup cooked)',p:4,c:45,fat:0,fi:1,kcal:205},
   {emoji:'🍠',name:'Roast Sweet Potato (½)',p:2,c:20,fat:1,fi:3,kcal:95},
   {emoji:'🥑',name:'Avocado (½)',p:2,c:6,fat:12,fi:5,kcal:120},
   {emoji:'🍫',name:'KitKat Chunky',p:4,c:38,fat:13,fi:1,kcal:280},
@@ -607,46 +635,38 @@ function F(name, time, slot) {
   return {...f, planned:true, eaten:false, time, slot};
 }
 
-const PLAN_TRAINING = [
-  ['Chobani Fit Passionfruit','07:00','Breakfast'],
-  ['WPI 90 Protein (1 scoop)','07:00','Breakfast'],
-  ['Psyllium Husk (2 tsp)','07:00','Breakfast'],
-  ['Granny Smith Apple','07:00','Breakfast'],
+const BREAKFAST = t => [
+  ['Chobani Fit Passionfruit',t,'Breakfast'],
+  ['WPI 90 Protein (1 scoop)',t,'Breakfast'],
+  ['Psyllium Husk (1 tsp)',t,'Breakfast'],
+  ['Chia Seeds (1 tbsp)',t,'Breakfast'],
+  ['Granny Smith Apple',t,'Breakfast'],
   ['Oat Flat White','10:00','Coffee'],
+];
+const LUNCH = [
   ['200g Minced Chicken','12:30','Lunch'],
   ['Broccolini (1 bunch)','12:30','Lunch'],
   ['Roast Sweet Potato (½)','12:30','Lunch'],
-  ['Avocado (½)','12:30','Lunch'],
-  ['Double Dark Choc Protein Bar','16:00','Pre-lift'],
-  ['200g Lean Mince Beef','19:00','Dinner'],
-  ['Broccolini (1 bunch)','19:00','Dinner'],
-  ['Roast Sweet Potato (½)','19:00','Dinner'],
-  ['Jasmine Rice (150g cooked)','19:00','Dinner'],
+  ['Roast Sweet Potato (½)','12:30','Lunch'],
 ];
-
-const PLAN_REST = [
-  ['Chobani Fit Passionfruit','07:30','Breakfast'],
-  ['WPI 90 Protein (1 scoop)','07:30','Breakfast'],
-  ['Psyllium Husk (2 tsp)','07:30','Breakfast'],
-  ['Chia Seeds (1 tbsp)','07:30','Breakfast'],
-  ['Berries (100g)','07:30','Breakfast'],
-  ['Oat Flat White','10:30','Coffee'],
-  ['Canned Tuna','13:00','Lunch'],
-  ['Canned Tuna','13:00','Lunch'],
-  ['Mixed Salad (large)','13:00','Lunch'],
-  ['Roast Sweet Potato (½)','13:00','Lunch'],
-  ['Cottage Cheese (100g)','16:00','Snack'],
-  ['Cottage Cheese (100g)','16:00','Snack'],
-  ['Granny Smith Apple','16:00','Snack'],
-  ['Salmon','19:00','Dinner'],
+const AVO  = ['Avocado (½)','12:30','Lunch'];
+const BAR  = ['Double Dark Choc Protein Bar','16:00','Snack'];
+const DINNER = main => [
+  [main,'19:00','Dinner'],
   ['Broccolini (1 bunch)','19:00','Dinner'],
+  ['Jasmine Rice (1 cup cooked)','19:00','Dinner'],
 ];
+const BEEF='150g Lean Mince Beef';
+// Default day · salmon day (no avocado) · long-run Saturday · maintenance
+const PLAN_DAY    = [...BREAKFAST('07:00'),...LUNCH,AVO,BAR,['Banana','16:00','Snack'],...DINNER(BEEF)];
+const PLAN_SALMON = [...BREAKFAST('07:00'),...LUNCH,BAR,['Banana','16:00','Snack'],...DINNER('Salmon')];
+const PLAN_RUN    = [['Sourdough (1 slice)','07:00','Pre-run'],['Banana','07:00','Pre-run'],...BREAKFAST('09:30'),...LUNCH,AVO,BAR,['Berries (100g)','16:00','Snack'],...DINNER(BEEF)];
+const PLAN_MAINT  = [...PLAN_DAY,['Oat Flat White','10:00','Coffee'],['Almonds (30g)','16:00','Snack'],['Sourdough (1 slice)','07:00','Breakfast']];
 
 function templateFor(ds) {
-  const ph = phaseFor(ds);
-  if (ph && (ph.key === 'post' || ph.key === 'move')) return [];
+  if (!isP27(ds)) return [];
   const dow = new Date(ds + 'T12:00:00').getDay();
-  const rows = (dow === 0 || dow === 6) ? PLAN_REST : PLAN_TRAINING;
+  const rows = phaseFor(ds) ? PLAN_MAINT : dow===6 ? PLAN_RUN : (dow===0||dow===3) ? PLAN_SALMON : PLAN_DAY;
   return rows.map(r => F(r[0], r[1], r[2])).filter(Boolean);
 }
 
@@ -658,10 +678,10 @@ function dateForOffset(n) {
   d.setDate(d.getDate() - n);
   return d;
 }
-function keyForOffset(n) {
-  return 'nutr_' + dateForOffset(n).toLocaleDateString('en-CA',{timeZone:'Australia/Sydney'});
-}
-const sydDate = () => dateForOffset(viewOffset).toLocaleDateString('en-CA',{timeZone:'Australia/Sydney'});
+// Uses the phone's own time zone, so the day rolls over at midnight in Sydney and New York alike
+function localKey(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function keyForOffset(n) { return 'nutr_' + localKey(dateForOffset(n)); }
+const sydDate = () => localKey(dateForOffset(viewOffset));
 const todayKey = () => keyForOffset(viewOffset);
 const hKey = k => 'bdy_' + k;
 const getLog = () => JSON.parse(localStorage.getItem(todayKey())||'[]');
@@ -684,7 +704,7 @@ function changeDay(dir) {
 
 // ── DAY TYPE ──────────────────────────────────────────
 function inferDT() {
-  const ov = localStorage.getItem('dt_'+todayKey());
+  const ov = localStorage.getItem('dt_'+todayKey()), DT = dtList(sydDate());
   const dow = dateForOffset(viewOffset).getDay();
   const base = ov ? (DT.find(d=>d.key===ov)||DT[0]) : (DT.find(d=>d.days.includes(dow))||DT[0]);
   const ph = phaseFor(sydDate());
@@ -695,13 +715,13 @@ let cDT = inferDT();
 
 function renderDTRow() {
   const cur = cDT.base || cDT.key;
-  document.getElementById('dtRow').innerHTML = DT.map(d=>
+  document.getElementById('dtRow').innerHTML = dtList(sydDate()).map(d=>
     `<button class="dt-btn${d.key===cur?' on':''}" onclick="selectDT('${d.key}')">${d.lbl}</button>`
   ).join('') + (isDeload(sydDate())?`<button class="dt-btn" style="pointer-events:none;opacity:.85">Deload wk</button>`:'');
 }
 function selectDT(k) {
-  cDT = DT.find(d=>d.key===k);
   localStorage.setItem('dt_'+todayKey(), k);
+  cDT = inferDT();
   renderDTRow();
   render();
 }
@@ -754,8 +774,8 @@ function renderCal() {
           + (ex.kcal>0?` · added ${Math.round(ex.kcal)} kcal`:``) + `</span>`;
     if (over > 0) {
       h += `<br><span style="color:var(--rose);font-weight:600">${Math.round(over)} kcal over target</span>`;
-    } else if (t.p >= 145) {
-      h += `<br><span style="color:var(--green);font-weight:600">Inside target, protein hit \u2014 clean day</span>`;
+    } else if (t.p >= protFloor(sydDate())) {
+      h += `<br><span style="color:var(--green);font-weight:600">Inside target, protein covered</span>`;
     }
     exEl.innerHTML = h;
   }
@@ -767,16 +787,13 @@ function renderCal() {
     pb.classList.remove('hidden');
     document.getElementById('phaseLbl').textContent = ph.lbl;
     document.getElementById('phaseNote').textContent = ph.note;
-  } else if (viewOffset===0 && ds >= BLOCK_START && ds <= BLOCK_END) {
+  } else if (viewOffset===0 && phase27(ds)) {
+    const p = phase27(ds), left = daysTo(ds, addDays(p.to,1)), wk = Math.floor(daysTo(p.from, ds)/7)+1;
     pb.classList.remove('hidden');
-    const left = daysTo(ds, DEPART);
-    document.getElementById('phaseLbl').textContent =
-      `${ds>='2026-11-23'?'Phase 3 · final push':'Phase 1 · clean block'} · ${left} day${left===1?'':'s'} to go`;
-    document.getElementById('phaseNote').textContent = isDeload(ds)
-      ? 'Deload week. Lifting sets down ~40%, loads unchanged. Food and steps stay exactly the same.'
-      : (ds>='2026-11-23'
-          ? 'Last stretch. Settled gym, settled routine — adherence is the only variable left.'
-          : 'Four uninterrupted weeks before the move. This is where most of the block\u2019s result is earned.');
+    document.getElementById('phaseLbl').textContent = `${p.lbl} · week ${wk} · ${left} day${left===1?'':'s'} to ${p.next}`;
+    document.getElementById('phaseNote').textContent = new Date(ds+'T12:00:00').getDay()===6
+      ? 'Long run day: 2,000 kcal. The extra goes on toast and a banana before you run.'
+      : (p.key==='fl1' && wk<=3 ? '1,850 kcal every day. Change nothing until your check on 18 January.' : '1,850 kcal every day. Same meals, swap freely within a slot.');
   } else {
     pb.classList.add('hidden');
   }
@@ -785,11 +802,11 @@ function renderCal() {
 // ── DAILY HABITS ──────────────────────────────────────
 const HABITS = [
   {k:'prelog', lbl:'Pre-logged the day',  auto:true},
-  {k:'steps',  lbl:'13,000 steps',        auto:false},
+  {k:'steps',  lbl:'15,000 steps',        auto:false},
   {k:'sleep',  lbl:'Slept 8h+',           auto:true},
   {k:'dry',    lbl:'No alcohol',          auto:false},
   {k:'psyl',   lbl:'Psyllium taken',      auto:true},
-  {k:'prot',   lbl:'Protein 145g+',       auto:true},
+  {k:'prot',   lbl:'Protein 130g+',       auto:true},
 ];
 const habKey = () => 'hab_' + sydDate();
 const getHab = () => JSON.parse(localStorage.getItem(habKey())||'{}');
@@ -799,7 +816,7 @@ function habState(k) {
   const t = totals(), h = getHab();
   if (k==='prelog') return getLog().some(f=>f.planned);
   if (k==='psyl')   return getLog().some(f=>counts(f) && /psyllium/i.test(f.name));
-  if (k==='prot')   return t.p >= 145;
+  if (k==='prot')   return t.p >= protFloor(sydDate());
   if (k==='sleep') {
     const st = getHist('st'); if(!st.length) return !!h.sleep;
     return st[st.length-1].date===sydDate() ? st[st.length-1].val>=8 : !!h.sleep;
@@ -808,8 +825,10 @@ function habState(k) {
 }
 
 function renderHabits() {
-  const done = HABITS.filter(x=>habState(x.k)).length;
-  document.getElementById('habGrid').innerHTML = HABITS.map(x=>{
+  const sunday = isP27(sydDate()) && new Date(sydDate()+'T12:00:00').getDay()===0;
+  const list = HABITS.filter(x=>!(sunday&&x.k==='steps'));
+  const done = list.filter(x=>habState(x.k)).length;
+  document.getElementById('habGrid').innerHTML = list.map(x=>{
     const on = habState(x.k);
     return `<div onclick="${x.auto?'':`toggleHab('${x.k}')`}" style="display:flex;align-items:center;gap:10px;padding:7px 2px;${x.auto?'':'cursor:pointer'}">
       <div style="width:20px;height:20px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:${on?'var(--green)':'transparent'};border:1.5px solid ${on?'var(--green)':'var(--border)'}">${on?'✓':''}</div>
@@ -817,7 +836,7 @@ function renderHabits() {
       ${x.auto?'<div style="margin-left:auto;font-size:9px;color:var(--slate3);letter-spacing:.06em">AUTO</div>':''}
     </div>`;
   }).join('');
-  document.getElementById('habStreak').textContent = `${done}/6 today`;
+  document.getElementById('habStreak').textContent = `${done}/${list.length} today`;
 }
 
 // ── MACRO RINGS ───────────────────────────────────────
@@ -828,7 +847,7 @@ function setRing(id, pct) {
 function renderRings() {
   const t=totals(), d=cDT;
   const r=(v,g)=>g?v/g:0;
-  setRing('rP',r(t.p,d.p)); setRing('rC',r(t.c,d.c)); setRing('rF',r(t.fat,d.f)); setRing('rFi',t.fi/32);
+  setRing('rP',r(t.p,d.p)); setRing('rC',r(t.c,d.c)); setRing('rF',r(t.fat,d.f)); setRing('rFi',t.fi/FIBRE);
   document.getElementById('vP').textContent=Math.round(t.p);
   document.getElementById('vC').textContent=Math.round(t.c);
   document.getElementById('vF').textContent=Math.round(t.fat);
@@ -836,14 +855,14 @@ function renderRings() {
   document.getElementById('tP').textContent=d.p?`/ ${d.p}g`:'floor 100g';
   document.getElementById('tC').textContent=d.c?`/ ${d.c}g`:'—';
   document.getElementById('tF').textContent=d.f?`/ ${d.f}g`:'—';
-  document.getElementById('tFi').textContent=`/ 32g`;
+  document.getElementById('tFi').textContent=`/ ${FIBRE}g`;
 }
 
 // ── PERFECT DAY ───────────────────────────────────────
 function checkPerfect() {
   const t=totals(), d=cDT, ex=extraTotals();
-  const ok = viewOffset===0 && !isHoliday()
-    && t.p>=145 && t.fi>=28
+  const ok = viewOffset===0 && !isHoliday() && new Date().getHours()>=19
+    && t.p>=protFloor(sydDate()) && t.fi>=FIBRE*0.9
     && t.kcal>=d.cal*0.85 && t.kcal<=d.cal*1.05;
   document.getElementById('perfBanner').classList.toggle('hidden',!ok);
   if (ok) {
@@ -855,7 +874,7 @@ function checkPerfect() {
 }
 
 // ── FOOD LOG ──────────────────────────────────────────
-const SLOTS=['Breakfast','Coffee','Lunch','Pre-lift','Snack','Dinner','Off-plan'];
+const SLOTS=['Pre-run','Breakfast','Coffee','Lunch','Snack','Dinner','Off-plan'];
 let swapIdx = null;          // index of the planned item being swapped out
 let addSlot = null;          // null = auto by time of day
 
@@ -864,7 +883,7 @@ function autoSlot(){
   if(h<10)  return 'Breakfast';
   if(h<12)  return 'Coffee';
   if(h<14.5)return 'Lunch';
-  if(h<17)  return 'Pre-lift';
+  if(h<17)  return 'Snack';
   if(h<21)  return 'Dinner';
   return 'Snack';
 }
@@ -874,7 +893,7 @@ function setSlot(v){ addSlot = (v==='auto'?null:v); renderSlotRow(); }
 function slotTime(slot){
   const t=getLog().filter(f=>f.planned&&f.slot===slot&&f.time)[0];
   if(t) return t.time;
-  return {Breakfast:'07:00',Coffee:'10:00',Lunch:'12:30','Pre-lift':'16:00',Snack:'16:00',Dinner:'19:00'}[slot]||'';
+  return {'Pre-run':'07:00',Breakfast:'07:00',Coffee:'10:00',Lunch:'12:30',Snack:'16:00',Dinner:'19:00'}[slot]||'';
 }
 
 function startSwap(i){ swapIdx=i; renderSwapBar(); 
@@ -1231,8 +1250,7 @@ function renderCoachTab() {
   const week=Array.from({length:7},(_,i)=>{
     const ago=6-i, log=getPastLog(ago), tot=logTotals(log);
     const dd=new Date(); dd.setDate(dd.getDate()-ago);
-    const dow=dd.getDay();
-    const tgt=DT.find(dt=>dt.days.includes(dow))?.cal||1600;
+    const tgt=targetFor(localKey(dd)).cal;
     return{lbl:days[dd.getDay()],kcal:Math.round(tot.kcal),tgt,today:ago===0};
   });
   const maxK=Math.max(...week.map(w=>w.tgt),2200);
@@ -1253,7 +1271,7 @@ function renderCoachTab() {
   let streak=0;
   for(let i=0;i<30;i++){
     const tot=logTotals(getPastLog(i));
-    if(tot.p>=145) streak++;
+    if(tot.p>=protFloor(keyForOffset(i).slice(5))) streak++;
     else if(i>0) break;
   }
   document.getElementById('ccStreak').textContent=streak;
@@ -1274,8 +1292,8 @@ function renderCoachTab() {
   if(ssH.length&&ssH[ssH.length-1].val<70) tips.push({ico:'😴',txt:`Sleep score ${ssH[ssH.length-1].val}/100 — poor sleep spikes cortisol and stalls fat loss. Prioritise 8hrs tonight.`});
 
   // Fibre tip
-  if(t.fi>=32) tips.push({ico:'🌿',txt:`Fibre target hit at ${Math.round(t.fi)}g — great for gut health, satiety and blood sugar stability.`});
-  else if(new Date().getHours()>14&&t.fi<16) tips.push({ico:'🌿',txt:`Only ${Math.round(t.fi)}g fibre so far — ${32-Math.round(t.fi)}g to go. Add berries, broccoli, avocado or oats to close the gap.`});
+  if(t.fi>=FIBRE) tips.push({ico:'🌿',txt:`Fibre target hit at ${Math.round(t.fi)}g — great for gut health, satiety and blood sugar stability.`});
+  else if(new Date().getHours()>14&&t.fi<16) tips.push({ico:'🌿',txt:`Only ${Math.round(t.fi)}g fibre so far — ${FIBRE-Math.round(t.fi)}g to go. Add berries, broccoli, avocado or oats to close the gap.`});
 
   const wH=getHist('weight');
   if(wH.length>=7){
@@ -1300,13 +1318,11 @@ function renderCoachTab() {
   // ── MEAL TIMING ───────────────────────────────────────
   const timing = [];
   const protLeft = Math.max(0, d.p - Math.round(t.p));
-  const lifts = [1,3,5], isLift = lifts.includes(new Date().getDay());
+  const lifts = [1,2,4,5], isLift = lifts.includes(new Date().getDay());
 
-  if (isMove()) {
-    timing.push({ico:'✈️',title:'Move phase \u2014 maintenance',col:'var(--purple)',
-      txt:'No deficit for these two weeks. Protein at every main meal, floor 120g, and walk. Coming out at the same weight is the win.'});
-    timing.push({ico:'🥩',title:'Protein is the only thing to track',col:'var(--green)',
-      txt:'Eating out most days means calories are a guess. Protein is not \u2014 order it at every meal and the muscle holds through the relocation.'});
+  if (isMaint()) {
+    timing.push({ico:'⚖️',title:'Maintenance',col:'var(--purple)',
+      txt:'No deficit right now. Eat to about 2,200 kcal with protein at each meal, and keep training the same.'});
   }
   else if (false) {
     timing.push({ico:'🌴',title:'Holiday mode',col:'var(--purple)',
@@ -1320,13 +1336,13 @@ function renderCoachTab() {
       timing.push({ico:'🌅',title:'Pre-log the day now',col:'var(--rose)',
         txt:'Your plan should already be loaded. Glance at it, adjust anything you know will change, then eat it. Deciding at 7am beats deciding at 3pm when you\'re hungry.'});
       timing.push({ico:'🌾',title:'Psyllium with breakfast',col:'var(--green)',
-        txt:'Two teaspoons into the Chobani. It is the single thing that makes 1,700 kcal feel tolerable — 10g fibre for 30 kcal.'});
+        txt:'One teaspoon into the Chobani. It keeps you full for hours. Drink a big glass of water with it.'});
     }
     else if (hr>=9&&hr<12) {
       if (t.p<40) timing.push({ico:'⚠️',title:'Protein behind pace',col:'var(--rose)',
         txt:`Only ${Math.round(t.p)}g by mid-morning. Breakfast should carry ~42g on its own — if you skipped the WPI scoop, add it now.`});
-      else timing.push({ico:'☕',title:'Second coffee — and that\'s the cap',col:'var(--amber)',
-        txt:'Two oat flat whites is 200 kcal. A third takes you to 300 and it is the most reliable leak in your day. Third one is black.'});
+      else timing.push({ico:'☕',title:'Coffee',col:'var(--amber)',
+        txt:'One oat flat white is in your plan. Want a second? Swap it for the afternoon banana. After two, go black.'});
     }
     else if (hr>=12&&hr<14) {
       timing.push({ico:'🍽',title:'Lunch — 40g+ protein',col:'var(--rose)',
@@ -1334,15 +1350,15 @@ function renderCoachTab() {
     }
     else if (hr>=14&&hr<17) {
       if (isLift) timing.push({ico:'⚡',title:'Pre-lift carbs',col:'var(--amber)',
-        txt:'Protein bar 60–90 min before you lift. Carbs plus protein before a session is what lets you hold load in a deficit — and holding load is what protects the glutes.'});
+        txt:'Protein bar and banana 60–90 min before you lift. Carbs plus protein before a session is what lets you hold load in a deficit — and holding load is what protects the glutes.'});
       if (protLeft>60) timing.push({ico:'💪',title:'Protein pace check',col:'var(--rose)',
         txt:`${protLeft}g still to go — too much for one dinner. Add a WPI scoop now rather than trying to eat it all at 8pm.`});
       timing.push({ico:'🥜',title:'The 3pm decision',col:'var(--amber)',
-        txt:'This is the hour the almond pack wins. Look at the calorie line above before you open anything — check the calorie line before you open anything \u2014 a 174 kcal pack eats most of your headroom.'});
+        txt:'This is the hour the almond pack wins. A pack is 174 kcal, so swap it for the bar instead of adding it on top.'});
     }
     else if (hr>=17&&hr<20) {
       timing.push({ico:'🍳',title:'Dinner window',col:'var(--rose)',
-        txt:'200g lean mince or salmon with broccolini, sweet potato and rice. If it\'s salmon tonight, skip the avocado at lunch — two fat-dense items in one day is what crowds out protein headroom.'});
+        txt:'Lean mince or salmon with broccolini and a cup of rice. If it\'s salmon tonight, skip the avocado at lunch — two fat-dense items in one day is what crowds out protein headroom.'});
       if (isLift) timing.push({ico:'🥛',title:'Post-lift protein',col:'var(--green)',
         txt:'Within 90 minutes of finishing. If dinner is later than that, a WPI scoop bridges the gap.'});
     }
@@ -1357,7 +1373,7 @@ function renderCoachTab() {
 
     const exK = extraTotals().kcal;
     if (exK>250) timing.push({ico:'🚨',title:'Off-plan today',col:'var(--rose)',
-      txt:`${Math.round(exK)} kcal off-plan. Three days like this a week cuts the block from ~2.5kg down to ~1.5kg. Don't compensate by cutting tomorrow — just get back on plan.`});
+      txt:`${Math.round(exK)} kcal off-plan. Fine now and then. Three days like this a week can wipe out about a third of your deficit. Don't compensate by cutting tomorrow — just get back on plan.`});
 
     const hasAv = getLog().some(f=>counts(f)&&/avocado/i.test(f.name));
     const hasSa = getLog().some(f=>counts(f)&&/salmon/i.test(f.name));
@@ -1379,48 +1395,41 @@ function renderCoachTab() {
   // ── BLOCK PROGRESS ──────────────────────────────────
   const bpEl = document.getElementById('blockProg');
   if (bpEl) {
-    const ds = sydDate();
-    if (ds > BLOCK_END) {
-      bpEl.innerHTML = `<div style="font-size:13px;color:var(--slate2);line-height:1.6">Block complete. ${'Maintenance through December.'}</div>`;
-    } else {
-      const total = daysTo(BLOCK_START, DEPART);
-      const gone  = Math.max(0, daysTo(BLOCK_START, ds));
-      const left  = Math.max(0, daysTo(ds, DEPART));
-      // clean-day count over the block so far
-      let clean=0, leaks=0, logged=0;
-      for(let i=0;i<Math.min(gone+1,31);i++){
+    const ds = sydDate(), p = phase27(ds);
+    if (!p) bpEl.innerHTML = `<div style="font-size:13px;color:var(--slate2);line-height:1.6">Your new plan starts Monday 28 December: 1,850 kcal a day, 2,000 on Saturdays.</div>`;
+    else if (p.key==='hold') bpEl.innerHTML = `<div style="font-size:13px;color:var(--slate2);line-height:1.6">Fat-loss phases done. Holding at about 2,200 kcal.</div>`;
+    else {
+      const total = daysTo(p.from, p.to)+1, gone = Math.max(0, daysTo(p.from, ds)), left = total-gone;
+      let clean=0, over=0, under=0, short=0, logged=0;
+      const start = viewOffset===0 ? 1 : viewOffset;           // today isn't finished, so it isn't graded
+      for (let i=start; i<=viewOffset+gone; i++) {
         const lg=getPastLog(i); if(!lg.length) continue;
+        const k=keyForOffset(i).slice(5); if(k<p.from) continue;
         logged++;
-        const ds2=keyForOffset(i).replace('nutr_','');
-        if(ds2>='2026-11-09'&&ds2<='2026-11-22') continue;   // move fortnight is maintenance, not graded
-        const tt=sumF(lg.filter(counts));
-        const dow=new Date(ds2+'T12:00:00').getDay();
-        const cap=((dow===0||dow===6)?1600:1700)*1.05;
-        if(tt.kcal>cap||tt.p<145) leaks++; else clean++;
+        const tt=logTotals(lg), tg=targetFor(k).cal;
+        if (tt.kcal>tg*1.05) over++; else if (tt.kcal<tg*0.85) under++; else if (tt.p<130) short++; else clean++;
       }
       const adher = logged?Math.round(clean/logged*100):0;
-      const proj  = (2.5*(adher/100) + 1.5*(1-adher/100)).toFixed(1);
+      const wH = getHist('weight').filter(w=>w.date>=PLAN27 && w.date<=ds);
+      const wTxt = wH.length>1 ? (d=>(d<=0?'−':'+')+Math.abs(d).toFixed(1)+' kg')(wH[wH.length-1].val-wH[0].val) : '–';
+      const box = (l,v,sub,c)=>`<div style="background:rgba(255,255,255,.5);border-radius:10px;padding:11px">
+            <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--slate3);margin-bottom:3px">${l}</div>
+            <div style="font-size:19px;font-weight:700;color:${c}">${v}</div>
+            <div style="font-size:10px;color:var(--slate3);margin-top:2px">${sub}</div></div>`;
+      const bits=[over?`${over} over`:'',under?`${under} too low`:'',short?`${short} short on protein`:''].filter(Boolean).join(' · ');
       bpEl.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
           <div style="font-family:'Playfair Display',serif;font-size:36px;color:var(--rose);line-height:1">${left}</div>
-          <div style="font-size:12px;color:var(--slate3)">days to 7 Dec</div>
+          <div style="font-size:12px;color:var(--slate3)">days to ${p.next}</div>
         </div>
         <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:12px">
           <div style="height:100%;width:${Math.min(Math.round(gone/total*100),100)}%;background:var(--rose);border-radius:3px"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div style="background:rgba(255,255,255,.5);border-radius:10px;padding:11px">
-            <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--slate3);margin-bottom:3px">Clean days</div>
-            <div style="font-size:19px;font-weight:700;color:${adher>=85?'var(--green)':adher>=70?'var(--amber)':'var(--rose)'}">${clean} / ${logged}</div>
-            <div style="font-size:10px;color:var(--slate3);margin-top:2px">${leaks} day${leaks===1?'':'s'} over target or short on protein</div>
-          </div>
-          <div style="background:rgba(255,255,255,.5);border-radius:10px;padding:11px">
-            <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--slate3);margin-bottom:3px">Projected loss</div>
-            <div style="font-size:19px;font-weight:700;color:var(--slate)">${proj} kg</div>
-            <div style="font-size:10px;color:var(--slate3);margin-top:2px">fat, by 7 Dec at this rate</div>
-          </div>
+          ${box('On-target days', logged?`${clean} / ${logged}`:'–', bits||(logged?'nice and steady':'counts from your first full day'), !logged?'var(--slate)':adher>=85?'var(--green)':adher>=70?'var(--amber)':'var(--rose)')}
+          ${box('Weight change', wTxt, p.key==='break'?'since 28 Dec':'since 28 Dec · aim 0.2–0.45 kg a week','var(--slate)')}
         </div>
-        <div style="font-size:11px;color:var(--slate3);line-height:1.55;margin-top:10px">Clean = inside your calorie target with protein at 145g+, whatever you actually ate. The gap between 100% and 70% adherence is about 1kg over the block — bigger than every other variable put together.</div>`;
+        <div style="font-size:11px;color:var(--slate3);line-height:1.55;margin-top:10px">On target = within your calories with 130g+ protein. Eating well under doesn’t count: it costs you muscle, sleep and training.</div>`;
     }
   }
 
@@ -1465,14 +1474,14 @@ function renderCoachTab() {
   // Build 7-day protein history
   const p7 = Array.from({length:7},(_,i)=>logTotals(getPastLog(i)).p);
   const p7avg = Math.round(p7.reduce((a,b)=>a+b,0) / p7.filter(v=>v>0).length || 0);
-  const p7hit = p7.filter(v=>v>=145).length;
+  const p7hit = p7.filter((v,i)=>v>=protFloor(keyForOffset(i).slice(5))).length;
 
   analysis.push({
     emoji:'🥩', title:'Protein', color:protColor, bg:protBg, status:protStatus,
     today:`${Math.round(t.p)}g of ${d.p}g target (${protPct}%)`,
     lines:[
-      `${protKcal} kcal from protein today — ${protOfTotal}% of total intake. Ideal range is 30–40% during a cut this deep.`,
-      p7avg > 0 ? `7-day average: ${p7avg}g/day. You hit 145g+ on ${p7hit} of the last 7 days.` : null,
+      `${protKcal} kcal from protein today — ${protOfTotal}% of total intake. About 30% suits this plan.`,
+      p7avg > 0 ? `7-day average: ${p7avg}g/day. You hit your protein floor on ${p7hit} of the last 7 days.` : null,
       t.p < d.p ? `Still need ${d.p - Math.round(t.p)}g today. Each serve of mince, chicken or salmon adds ~34–42g.` : `Protein target hit — muscle synthesis active, fat loss preserved.`,
       `Protein keeps you full, protects your muscle mass, and is hardest to overeat. Prioritise it at every meal.`,
     ].filter(Boolean)
@@ -1503,8 +1512,8 @@ function renderCoachTab() {
     emoji:'🍚', title:'Carbohydrates', color:carbColor, bg:carbBg, status:carbStatus,
     today:`${Math.round(t.c)}g of ${d.c}g target (${carbPct}%)`,
     lines:[
-      `${carbKcal} kcal from carbs — ${carbOfTotal}% of intake. For a runner, 40–50% is typical on training days.`,
-      c7avg > 0 ? `7-day average: ${c7avg}g/day. Your target is 120g on rest days, 138g on training days.` : null,
+      `${carbKcal} kcal from carbs — ${carbOfTotal}% of intake. Around 40% suits this plan.`,
+      c7avg > 0 ? `7-day average: ${c7avg}g/day. Your target today is ${d.c}g.` : null,
       carbNote,
       `Carbs are what let you hold lifting load in a deficit. Holding load is what protects the glutes.`,
     ].filter(Boolean)
@@ -1533,7 +1542,7 @@ function renderCoachTab() {
     today:`${Math.round(t.fat)}g of ${d.f}g target (${fatPct}%)`,
     lines:[
       `${fatKcal} kcal from fat — ${fatOfTotal}% of intake. Fat should sit around 25–30% of total calories.`,
-      f7avg > 0 ? `7-day average: ${f7avg}g/day. Your target is 45–50g — deliberately low to leave room for protein.` : null,
+      f7avg > 0 ? `7-day average: ${f7avg}g/day. Your target is about ${d.f}g.` : null,
       fatNote,
       `Fat doesn't make you fat — excess calories do. Focus fat intake on omega-3 sources like salmon and quality oils.`,
     ].filter(Boolean)
