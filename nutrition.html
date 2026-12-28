@@ -45,7 +45,7 @@ input::placeholder{color:#A99BB6}
 .bar i{display:block;height:100%;border-radius:3px;transition:width .4s}
 .sum{font-size:13px;color:var(--ink2);margin-top:14px;padding-top:12px;border-top:1px solid var(--line);line-height:1.45}
 .meal{padding:0;overflow:hidden}
-.mh{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 8px}
+.mh{display:flex;align-items:center;gap:12px;padding:8px 8px 4px 8px}
 .tick{width:44px;height:44px;flex-shrink:0;display:grid;place-items:center}
 .tick i{width:28px;height:28px;border-radius:50%;border:2px solid #C3B5CF;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;color:#fff}
 .tick.on i{background:var(--green);border-color:var(--green)}
@@ -53,7 +53,9 @@ input::placeholder{color:#A99BB6}
 .mt{flex:1;min-width:0;text-align:left;display:block}
 .mt b{font-size:15.5px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
 .mt b span{font-weight:600;font-size:14px;white-space:nowrap}
-.mt p{font-size:13px;color:var(--ink2);line-height:1.4;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foods{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 14px}
+.food{min-height:40px;padding:8px 13px;border-radius:20px;background:#fff;border:1px solid #D5C9E0;font-size:13.5px;font-weight:600;line-height:1.25;text-align:left}
+.food.on{background:#DDEBDF;border-color:#A9CBAE;color:#2F6638}
 .items{border-top:1px solid var(--line);padding:4px 8px 10px}
 .it{display:flex;align-items:center;gap:4px;min-height:52px}
 .it .tick i{width:22px;height:22px;font-size:12px}
@@ -136,7 +138,7 @@ input::placeholder{color:#A99BB6}
 <div id="toast"></div>
 
 <script>
-const V='2.0';
+const V='2.1';
 // 2027 plan starts 28 Dec 2026. Earlier dates keep the targets they had.
 const PLAN27 = '2026-12-28';
 const isP27 = ds => ds >= PLAN27;
@@ -340,8 +342,9 @@ function renderDay() {
   SLOTS.forEach(sl=>{
     const it=l.map((f,i)=>({f,i})).filter(x=>slotOf(x.f)===sl); if(!it.length) return;
     const live=it.filter(x=>!x.f.skipped), on=live.filter(x=>eaten(x.f,ds)).length, st=on&&on===live.length?'on':on?'part':'', t=sum(live.map(x=>x.f)), op=openSlot===sl, tm=(it.find(x=>x.f.time)||{f:{}}).f.time;
-    const names={}; live.forEach(x=>{const n=x.f.name.replace(/ \((1 bunch|1 scoop|1 tsp|1 tbsp|1 slice|1 cup cooked)\)/,'');names[n]=(names[n]||0)+1;});
-    h+=`<section class="card meal"><div class="mh">${tk(st,`tickMeal('${sl}')`,sl+' eaten')}<button class="mt" onclick="toggleMeal('${sl}')" aria-expanded="${op}"><b><i style="font-style:normal">${sl}${tm?` <span style="font-weight:400;font-size:13px;color:var(--ink3)">${tm.replace(/^0/,'')}</span>`:''}</i><span>${num(t.kcal)} kcal · ${Math.round(t.p)}g</span></b><p>${esc(Object.keys(names).map(n=>n+(names[n]>1?' ×'+names[n]:'')).join(', '))||'Nothing here'}</p></button></div>`;
+    const g=[]; it.forEach(x=>{const o=g.find(y=>y.n===x.f.name&&(y.f.q||1)===(x.f.q||1)&&!y.f.skipped===!x.f.skipped); if(o) o.ix.push(x.i); else g.push({n:x.f.name,f:x.f,ix:[x.i]});});
+    h+=`<section class="card meal"><div class="mh">${tk(st,`tickMeal('${sl}')`,sl+' eaten')}<button class="mt" onclick="toggleMeal('${sl}')" aria-expanded="${op}"><b><i style="font-style:normal">${sl}${tm?` <span style="font-weight:400;font-size:13px;color:var(--ink3)">${tm.replace(/^0/,'')}</span>`:''}</i><span>${num(t.kcal)} kcal · ${Math.round(t.p)}g</span></b></button><button class="ib" onclick="toggleMeal('${sl}')" aria-label="${op?'Close':'Edit'} ${sl.toLowerCase()}" style="color:var(--plum);font-size:13px;font-weight:600;width:44px">${op?'Done':'Edit'}</button></div>`;
+    if(!op) h+='<div class="foods">'+g.map(x=>{const y=x.ix.every(i=>eaten(l[i],ds));return `<button class="food ${y?'on':''}" onclick="tickSome([${x.ix}])" aria-pressed="${y}">${y?'✓':esc(x.f.emoji||'')} ${esc(short(x.n))}${x.ix.length>1?' ×'+x.ix.length:''}${(x.f.q||1)!==1?' · '+qTxt(x.f.q):''}</button>`;}).join('')+'</div>';
     if(op) h+='<div class="items">'+it.map(({f,i})=>`<div class="it" style="${f.skipped?'opacity:.5':''}">${tk(eaten(f,ds)?'on':'',`tickItem(${i})`,f.name)}<div>${esc(f.name)}<small>${num(f.kcal)} kcal · ${Math.round(f.p*10)/10}g protein</small></div><button class="q" onclick="portion(${i})" aria-label="Portion size">${qTxt(f.q)}</button><button class="ib" onclick="openSheet(null,${i})" aria-label="Swap">⇄</button><button class="ib" onclick="del(${i})" aria-label="Remove">✕</button></div>`).join('')+`<button class="add" onclick="openSheet('${sl}')">+ Add to ${sl.toLowerCase()}</button></div>`;
     h+='</section>';
   });
@@ -350,6 +353,7 @@ function renderDay() {
   if(l.length&&templateFor(ds).length) h+='<div class="links"><button onclick="resetPlan()">Reset to plan</button><button onclick="clearDay()">Clear day</button></div>';
   $('day').innerHTML=h;
 }
+const short = n => n.replace(/ \((1 bunch|1 scoop|1 tsp|1 tbsp|1 slice|1 cup cooked)\)/,'').replace(/ Passionfruit$/,'').replace('Double Dark Choc Protein Bar','Protein Bar');
 const qTxt = q => ({0.5:'½×',1.5:'1½×',2:'2×'})[q]||'1×';
 
 // ── ACTIONS ──
@@ -363,6 +367,7 @@ function toast(m,u) { clearTimeout(toastT); $('toast').innerHTML=`<div class="to
 function doUndo() { if(undo) localStorage.setItem('nutr_'+undo.ds,undo.before); undo=null; $('toast').innerHTML=''; render(); }
 function setEaten(f,v) { f.eaten=v; if(v) delete f.skipped; }
 function tickItem(i) { const ds=DS(); change(l=>{ if(ds<EAT_FROM&&l[i].planned) l[i].skipped=!l[i].skipped; else setEaten(l[i],!eaten(l[i],ds)); }); }
+function tickSome(ix) { const ds=DS(); change(l=>{ const m=ix.map(i=>l[i]), v=!m.every(f=>eaten(f,ds)); m.forEach(f=>{ if(ds<EAT_FROM&&f.planned) f.skipped=!v; else setEaten(f,v); }); }); }
 function tickMeal(sl) { const ds=DS(); change(l=>{ const m=l.filter(f=>slotOf(f)===sl&&!f.skipped), v=!m.every(f=>eaten(f,ds)); if(ds<EAT_FROM) return; m.forEach(f=>setEaten(f,v)); }); }
 function tickAll() { change(l=>l.forEach(f=>{ if(!f.skipped) f.eaten=true; }),'All meals ticked'); }
 function yday(v) { change(l=>l.forEach(f=>{ if(f.planned&&!f.eaten&&!f.skipped){ if(v) f.eaten=true; else f.skipped=true; } }), v?'Yesterday ticked off':'Left out of yesterday', dayAgo(1)); }
