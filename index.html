@@ -132,7 +132,7 @@ body{background:linear-gradient(180deg,#FDF2F5 0%,#F0ECF8 40%,#EBE8F5 100%);colo
 </head>
 <body>
 <div class="header">
-  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.5</div>
+  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.6</div>
   <div class="nav">
     <button id="prev">&#8592;</button>
     <div class="date-display" id="dateDisplay"></div>
@@ -301,14 +301,7 @@ function hipThrustCard(){
   if(!n)return p27Box("MONDAY HIP THRUST","Log your first heavy session","This is your best sign that you\u2019re keeping muscle. It warns you if the weight falls two sessions in a row.","#6B5B8A");
   return p27Box("MONDAY HIP THRUST","Latest: "+s,n<3?"Needs three sessions before it can spot a trend.":"Holding. That\u2019s what success looks like in a deficit.","#2D6A4F");
 }
-function phasePanel27(bid,b,c,daysTo){
-  var wk=getWeek(c,b),fl=bid==="fl1"||bid==="fl2",to={fl1:["2027-02-22","break"],brk:["2027-03-08","phase 2"],fl2:["2027-05-03","reassess"]}[bid],n=to?daysTo(to[0]):0;
-  var pct=to?Math.max(2,Math.min(100,(1-n/(b.weeks*7))*100)):0;
-  return'<div id="phase-line" style="background:rgba(255,255,255,0.55);border-radius:14px;padding:12px 16px;margin-bottom:12px;border:0.5px solid rgba(180,160,190,0.15)"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:700;color:#3D2E4A">'+(to?"Week "+wk+" of "+b.weeks:"Maintain")+'</span>'
-    +(to?'<span style="font-size:12px;color:#A898B0">'+n+(n===1?" day":" days")+" to "+to[1]+'</span>':'')+'</div>'
-    +(to?'<div style="height:5px;background:rgba(180,160,190,0.18);border-radius:3px;overflow:hidden;margin-top:9px"><div style="height:100%;width:'+pct.toFixed(0)+'%;background:#6B5B8A;border-radius:3px"></div></div>':'')+'</div>'
-    +(fl?rateCard27():"")+hipThrustCard();
-}
+function phasePanel27(bid){return(bid==="fl1"||bid==="fl2"?rateCard27():"")+hipThrustCard();}
 
 // Before 28 Dec only the outline is kept, so six-week insights still know what was planned
 function pastPlan(date){
@@ -730,12 +723,12 @@ function showStravaError(msg){
   stravaError=msg;
   var box='<div style="background:rgba(220,38,38,0.06);border:0.5px solid rgba(220,38,38,0.2);border-radius:12px;padding:14px 16px;margin:8px 0"><div style="color:#DC2626;font-weight:600;font-size:13px;margin-bottom:4px">\u26A0\uFE0F Strava not pulling</div><div style="color:#7A6B8A;font-size:12px;line-height:1.45">'+msg+'</div><div onclick="refreshStrava()" style="margin-top:10px;display:inline-block;cursor:pointer;font-size:12px;font-weight:600;color:#FC4C02;background:rgba(252,76,2,0.08);padding:6px 12px;border-radius:8px">\u21BB Try again</div></div>';
   var d=$("strava-daily");if(d)d.innerHTML=box;
-  var c=document.getElementById("coachView");if(c&&viewMode==="coach")c.innerHTML=box;
+  if(viewMode==="coach")renderCoachTab();
 }
 function refreshStrava(){
   stravaLoaded=false;stravaData=null;stravaError=null;
   var d=$("strava-daily");if(d)d.innerHTML='<div style="color:#A898B0;font-size:12px;padding:8px 0">\u21BB Re-pulling from Strava\u2026</div>';
-  var c=document.getElementById("coachView");if(c&&viewMode==="coach")c.innerHTML='<div style="text-align:center;padding:40px 20px;color:#A898B0;font-size:14px">\u21BB Re-pulling from Strava\u2026</div>';
+  if(viewMode==="coach")renderCoachTab();
   loadStrava();
 }
 function renderStravaWidgets(){
@@ -1060,215 +1053,121 @@ function renderMeasurements(){
   return html;
 }
 
-function coachPhasePanel(){
-  var b=getBlock(currentDate),c=hNoon(currentDate);
-  return b&&isP27(c)?phasePanel27(b.id,b,c,function(x){return Math.max(0,Math.round((parseLocal(x)-c)/864e5));}):"";
+function coachPhasePanel(){var b=getBlock(currentDate);return b&&isP27(hNoon(currentDate))?phasePanel27(b.id):"";}
+
+// ===== Coach: running. Every target comes from her own recent runs, not a fixed pace. =====
+var R_CAP=155;
+function rList(){return(stravaData||[]).filter(function(a){return/run/i.test(a.sport_type||a.type||"")&&a.distance_km>=2&&a.moving_time_min>=12;}).map(function(a){
+  var p=a.moving_time_min/a.distance_km,hr=+a.avg_hr||null;
+  // Pace adjusted to 150 bpm, so runs at different efforts can be compared
+  return{ds:a.date,km:a.distance_km,min:a.moving_time_min,p:p,hr:hr,p150:hr>=125&&hr<=175&&a.moving_time_min>=18?p*hr/150:null,t:iHour(a)};
+}).sort(function(a,b){return a.ds<b.ds?-1:a.ds>b.ds?1:(a.t||0)-(b.t||0);});}
+function rAgo(ds){return Math.round((hNoon(new Date())-parseLocal(ds))/864e5);}
+function rMed(L){return L.length?gMedian(L.map(function(r){return r.p150;})):null;}
+function rDay(ds,long){var d=parseLocal(ds),n=rAgo(ds);return n===0?"Today":n===1?"Yesterday":n===-1?"Tomorrow":(long?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]:I_DAY)[d.getDay()]+(Math.abs(n)>6?" "+d.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]:"");}
+function rMin(m){m=Math.round(m);return m<90?m+" min":Math.floor(m/60)+"h "+String(m%60).padStart(2,"0");}
+function rCard(eye,title,body,extra,col){return'<div class="rn" style="background:rgba(255,255,255,0.62);border-radius:16px;padding:15px 16px;margin-bottom:10px;border:0.5px solid rgba(180,160,190,0.2)"><div style="font-size:12px;font-weight:600;color:#8D7D9C;margin-bottom:4px">'+eye+'</div><div style="font-size:16.5px;font-weight:700;line-height:1.3;color:'+(col||"#3D2E4A")+'">'+title+'</div>'+(body?'<div style="font-size:13.5px;color:#4A3D5A;line-height:1.5;margin-top:5px">'+body+'</div>':'')+(extra||"")+'</div>';}
+// Planned run on a day, following any moves: {min,long} or null
+function rPlan(d){var o=mvSlot(d,"run"),r=o&&getPlan(o).run,m=r&&parseInt(r.min);if(!m){var a=getAddedSessions(d).filter(function(x){return/Run$/.test(x.type);})[0];if(!a)return null;return{min:a.type==="longRun"?longRunMin(Math.max(1,p27Week(d))):30,long:a.type==="longRun"};}return{min:m,long:/long/i.test(r.type)};}
+function rDone(d,L){var ds=gDs(d);return L.some(function(r){return r.ds===ds;})?"run":hState(d).run?"tick":"";}
+function rNight(ds){var x=iDays(60).filter(function(q){return q.ds===ds;})[0];return x||{};}
+
+function rNext(L){
+  var d=hNoon(new Date()),p=null;for(var i=0;i<15;i++){p=rPlan(d);if(p&&!rDone(d,L))break;p=null;d.setDate(d.getDate()+1);}
+  if(!p)return"";
+  var rec=L.filter(function(r){return r.p150&&rAgo(r.ds)<=56;}).slice(-12),m=rMed(rec),ds=gDs(d),big=L.filter(function(r){return rAgo(r.ds)<=28;}).reduce(function(x,r){return Math.max(x,r.min);},0),body;
+  if(rec.length>=3)body="Aim for <b>"+iPace(m*150/148).replace("/km","")+" to "+iPace(m*150/138)+"</b>. That keeps you around 138 to 148 bpm, based on your last "+rec.length+" runs with heart rate. Go by heart rate if it\u2019s hot or hilly.";
+  else body="Run slowly enough to talk in full sentences, with your heart rate under "+R_CAP+".";
+  if(p.long){
+    if(!big)body+=" You haven\u2019t run in four weeks, so take walk breaks whenever you want.";
+    else if(p.min>big*1.2)body+=" It\u2019s a jump from your longest recent run of "+rMin(big)+", so stop at "+rMin(big*1.1)+" if your legs feel heavy.";
+    else if(p.min<=big)body+=" You\u2019ve covered "+rMin(big)+" in the past month, so this one is comfortable.";
+  }
+  return rCard("Next run \u00B7 "+rDay(ds,true),rMin(p.min)+(p.long?" long run, easy":" easy"),body);
+}
+
+function rWeek(L){
+  var m=hNoon(new Date());m.setDate(m.getDate()-(m.getDay()+6)%7);var today=gDs(),rows=[],plan=0,done=0,n=0,k=0,mins=0;
+  for(var i=0;i<7;i++){var d=new Date(m);d.setDate(d.getDate()+i);var ds=gDs(d),p=isP27(d)?rPlan(d):null,A=L.filter(function(r){return r.ds===ds;}),st=rDone(d,L);
+    A.forEach(function(r){mins+=r.min;});
+    if(p){plan+=p.min;n++;if(st)k++;rows.push({ds:ds,ok:!!st,past:ds<today,txt:A.length?A.map(function(r){return rMin(r.min)+" \u00B7 "+Math.round(r.km*10)/10+" km"+(r.hr?" \u00B7 "+Math.round(r.hr)+" bpm":"");}).join(", "):st?"Done as cross-training":ds<today?"Missed. Leave it and carry on":rMin(p.min)+(p.long?" long, easy":" easy")});}
+    else if(A.length)rows.push({ds:ds,ok:true,txt:A.map(function(r){return rMin(r.min)+" \u00B7 "+Math.round(r.km*10)/10+" km \u00B7 extra";}).join(", ")});}
+  if(!rows.length)return"";
+  var t=k>=n&&n?"Both runs done":k+" of "+n+" runs done",over=n&&mins>plan*1.3&&k>=n;if(n===1)t=k?"Run done":"1 run this week";if(!n)t=rows.length+" run"+(rows.length>1?"s":"")+" this week";
+  return rCard("This week",t,over?"You\u2019ve run "+rMin(mins)+" against "+rMin(plan)+" planned. That\u2019s plenty, so keep the rest of the week for the gym.":"",'<div style="margin-top:9px">'+rows.map(function(r){return'<div style="display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13.5px"><span style="width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;'+(r.ok?'background:#4F8557;color:#fff">\u2713':r.past?'background:rgba(140,120,160,.2);color:#8D7D9C">\u2013':'border:1.5px solid #C3B5CF">')+'</span><span style="font-weight:600;width:74px">'+rDay(r.ds)+'</span><span style="color:#6E5F7E;flex:1">'+r.txt+'</span></div>';}).join("")+'</div>');
+}
+
+function rLast(L){
+  var r=L[L.length-1];if(!r||rAgo(r.ds)>10)return"";
+  var prev=L.slice(0,-1).filter(function(x){return x.p150&&rAgo(x.ds)<=70;}).slice(-10),eye="Last run \u00B7 "+rDay(r.ds,true)+" \u00B7 "+Math.round(r.km*10)/10+" km at "+iPace(r.p)+(r.hr?" \u00B7 "+Math.round(r.hr)+" bpm":"");
+  if(!r.hr)return rCard(eye,"Logged, but no heart rate","Wear your watch next time and this will tell you whether it was easy enough.");
+  var nt=rNight(r.ds),why=[],sl=nt.night&&nt.night.sl,pd=parseLocal(r.ds);pd.setDate(pd.getDate()-1);var dk=(iJSON("tp-drinks",{})||{})[gDs(pd)];
+  if(sl&&sl<6.5*3600)why.push(gDur(sl)+" of sleep the night before");if(dk>0)why.push(dk+" drink"+(dk>1?"s":"")+" the evening before");
+  var m=rMed(prev),dif=r.p150&&prev.length>=4?Math.round((r.p150-m)*60):null,small=dif==null||Math.abs(dif)<10,T,B,c;
+  if(r.hr>R_CAP){T="Harder than an easy run should be";c="#A87525";B="It averaged "+Math.round(r.hr)+" bpm, "+Math.round(r.hr-R_CAP)+" over your cap. Start your next one about "+Math.max(10,Math.round(r.p*(r.hr/148-1)*60/5)*5)+" seconds per km slower.";}
+  else{T=small?"Properly easy":dif<0?"Easy, and quicker than usual":"Easy effort, but heavier than usual";c=!small&&dif>0?"#A87525":"#3D7A50";B=r.hr<=148?"This is the effort that builds fitness without costing you gym strength.":"Under your cap of "+R_CAP+", with a little room to go slower.";}
+  if(!small)B+=" For the same heart rate, you ran about <b>"+Math.abs(dif)+" seconds per km "+(dif<0?"faster":"slower")+"</b> than your recent average.";
+  if(!small&&dif>0)B+=why.length?" Possible reason: "+why.join(" and ")+".":" One run like this means little. Heat, a hard gym day or eating less can all do it.";
+  return rCard(eye,T,B,"",c);
+}
+
+function rFit(L){
+  var P=L.filter(function(r){return r.p150&&rAgo(r.ds)<=84;}),now=P.filter(function(r){return rAgo(r.ds)<=28;}),was=P.filter(function(r){return rAgo(r.ds)>28;});
+  if(now.length<3||was.length<3)return rCard("Fitness trend","Still collecting runs","Needs three runs with heart rate in the last four weeks, and three from before that. You have "+now.length+" and "+was.length+".");
+  var a=rMed(was),b=rMed(now),d=Math.round((a-b)*60),sp=iStats(P.map(function(r){return r.p150*60;})),noise=Math.max(6,1.4*Math.sqrt(sp.v*(1/now.length+1/was.length))),T,B,c="#3D7A50";
+  if(d>=noise){T="You\u2019re getting fitter";B="At 150 bpm you now run <b>"+iPace(b)+"</b>. It was "+iPace(a)+" in the two months before. Gaining while eating less is a very good sign.";}
+  else if(d<=-noise){T="Runs are costing you more";c="#A87525";B="At 150 bpm you\u2019ve gone from "+iPace(a)+" to <b>"+iPace(b)+"</b>. Heat, short sleep and eating less can all do this. If your hip thrust drops too, add 150 kcal a day.";}
+  else{T="You\u2019re holding your fitness";B="At 150 bpm you run about <b>"+iPace(b)+"</b>, much the same as the two months before. On two easy runs a week in a deficit, holding is a win.";}
+  var W=320,H=92,ys=P.map(function(r){return r.p150;}),lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys),rg=Math.max(hi-lo,.3),X=function(ds){return 6+(84-rAgo(ds))/84*(W-12);},Y=function(v){return 8+(v-lo)/rg*(H-30);};
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block;margin-top:12px" role="img" aria-label="Pace at 150 bpm over 12 weeks">'
+    +'<line x1="6" x2="'+(W*2/3-4)+'" y1="'+Y(a)+'" y2="'+Y(a)+'" stroke="#B9A9CC" stroke-width="2" stroke-dasharray="4 4"/><line x1="'+(W*2/3+2)+'" x2="'+(W-6)+'" y1="'+Y(b)+'" y2="'+Y(b)+'" stroke="#6B5B8A" stroke-width="2.5"/>'
+    +P.map(function(r){var n=rAgo(r.ds)<=28;return'<circle cx="'+X(r.ds).toFixed(1)+'" cy="'+Y(r.p150).toFixed(1)+'" r="4" fill="'+(n?"#6B5B8A":"#C9BBD8")+'"/>';}).join("")
+    +'<text x="6" y="'+(H-4)+'" font-size="11.5" fill="#6E5F7E">12 weeks ago</text><text x="'+(W-6)+'" y="'+(H-4)+'" font-size="11.5" fill="#6E5F7E" text-anchor="end">Now</text></svg><div style="font-size:12px;color:#6E5F7E;margin-top:4px">Each dot is a run, adjusted to 150 bpm. Higher is faster.</div>';
+  return rCard("Fitness trend",T,B,svg,c);
+}
+
+function rEffort(L){
+  var P=L.filter(function(r){return r.hr&&rAgo(r.ds)<=56;}).slice(-8);if(P.length<3)return"";
+  var over=P.filter(function(r){return r.hr>R_CAP;}).length,m=rMed(P.filter(function(r){return r.p150;})),line=m?m*150/R_CAP:null,T,B,c="#3D7A50";
+  if(over/P.length>=.4){c="#A87525";T=over+" of your last "+P.length+" runs were too hard";B=(line?"Anything quicker than about <b>"+iPace(line)+"</b> tends to take you past "+R_CAP+" bpm. ":"")+"Slow the first 10 minutes most, because that\u2019s where it\u2019s easiest to overdo it.";}
+  else if(over){T="Mostly easy, "+over+" of "+P.length+" too hard";B=line?"Your tipping point is about <b>"+iPace(line)+"</b>. Quicker than that and you usually pass "+R_CAP+" bpm.":"";}
+  else{T="Every recent run stayed easy";B=(line?"You could run up to about "+iPace(line)+" before passing "+R_CAP+" bpm. ":"")+"No need to, though. Save the effort for the gym.";}
+  var lo=Math.min(125,Math.min.apply(null,P.map(function(r){return r.hr;}))-5),hi=Math.max(172,Math.max.apply(null,P.map(function(r){return r.hr;}))+3),pc=function(v){return(v-lo)/(hi-lo)*100;};
+  var ch='<div style="position:relative;display:flex;gap:7px;align-items:flex-end;height:96px;margin-top:12px"><div style="position:absolute;left:0;right:0;bottom:'+pc(R_CAP)+'%;border-top:1.5px dashed #A87525"></div>'+P.map(function(r){return'<div style="flex:1;height:'+pc(r.hr)+'%;background:'+(r.hr>R_CAP?"#D9A85B":"#9CC2A2")+';border-radius:6px 6px 2px 2px;position:relative"><span style="position:absolute;bottom:5px;left:-4px;right:-4px;text-align:center;font-size:12px;font-weight:700;color:#2E2438">'+Math.round(r.hr)+'</span></div>';}).join("")+'</div><div style="display:flex;gap:7px;margin-top:5px">'+P.map(function(r){var d=parseLocal(r.ds);return'<span style="flex:1;text-align:center;font-size:11px;color:#6E5F7E">'+d.getDate()+"/"+(d.getMonth()+1)+'</span>';}).join("")+'</div><div style="font-size:12px;color:#6E5F7E;margin-top:7px">Average heart rate. The dashed line is your '+R_CAP+' bpm cap.</div>';
+  return rCard("Effort",T,B,ch,c);
+}
+
+function rLong(L){
+  var P=L.filter(function(r){return r.min>=40&&rAgo(r.ds)<=84;}).slice(-5),d=hNoon(new Date()),nx=null;
+  for(var i=0;i<15;i++){var p=rPlan(d);if(p&&p.long&&!rDone(d,L)){nx={ds:gDs(d),min:p.min};break;}d.setDate(d.getDate()+1);}
+  if(!nx&&!P.length)return"";
+  var last=P[P.length-1],T="Building to 75 minutes",B="";
+  if(nx&&last)B=last.min>nx.min+10?"Your last one was "+rMin(last.min)+". The next is shorter on purpose, so your legs are ready for Monday\u2019s glutes.":last.min<nx.min-12?"Your last one was "+rMin(last.min)+", so build up gradually. It\u2019s fine to stop early.":"Next is "+rMin(nx.min)+", close to your last one.";
+  B+=(B?" ":"")+"Every fourth week drops back to 45.";
+  var bars=P.map(function(r){return{m:r.min,l:parseLocal(r.ds)};});if(nx)bars.push({m:nx.min,l:parseLocal(nx.ds),n:1});var mx=Math.max.apply(null,bars.map(function(b){return b.m;}));
+  var ch=bars.length>1?'<div style="display:flex;gap:9px;align-items:flex-end;height:92px;margin-top:20px">'+bars.map(function(b){return'<div style="flex:1;max-width:56px;height:'+Math.max(8,b.m/mx*100)+'%;border-radius:7px 7px 2px 2px;position:relative;'+(b.n?'border:1.5px dashed #6B5B8A;background:rgba(107,91,138,.08)':'background:#B9A9CC')+'"><span style="position:absolute;top:-18px;left:-8px;right:-8px;text-align:center;font-size:12px;font-weight:600;color:#4A3D5A">'+Math.round(b.m)+'</span></div>';}).join("")+'</div><div style="display:flex;gap:9px;margin-top:5px">'+bars.map(function(b){return'<span style="flex:1;max-width:56px;text-align:center;font-size:11px;color:#6E5F7E">'+(b.n?"next":b.l.getDate()+"/"+(b.l.getMonth()+1))+'</span>';}).join("")+'</div>':"";
+  return rCard("Long run",T,B,ch);
+}
+
+// Patterns only appear once her own data supports them
+function rPattern(){
+  var out=[],D=iDays(90),s=iSleepRun(D);
+  if(s&&s.head&&s.g>=1)out.push(rCard("Sleep and running",s.bad?"Short nights slow you down":"Short nights aren\u2019t hurting your runs",s.head+(s.bad?" After a short night, go by heart rate and forget pace.":""),"",s.bad?"#A87525":"#3D7A50"));
+  var am=[],pm=[];iDays(90).forEach(function(x){iRuns(x).forEach(function(a){var h=iHour(a);if(h==null||!a.avg_hr||a.distance_km<3||a.moving_time_min<15)return;(h<11?am:h>=15?pm:[]).push(a.distance_km*1000/a.moving_time_min/a.avg_hr);});});
+  var c=iCmp(am,pm);if(am.length&&pm.length){c.diff=c.diff/c.mb*100;var g=iGrade(c,4,2);if(g>=1){var b=c.diff>0;out.push(rCard("Time of day","You run better "+(b?"in the morning":"later in the day"),"For the same heart rate you\u2019re about "+Math.abs(Math.round(c.diff))+"% faster "+(b?"before 11am":"after 3pm")+", across "+am.length+" morning and "+pm.length+" afternoon runs."));}}
+  return out.join("");
+}
+function coachRunning(){
+  var head='<div style="display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px"><span style="font-size:18px;font-weight:700;color:#3D2E4A">Running</span><span onclick="refreshStrava()" style="cursor:pointer;font-size:13px;font-weight:600;color:#6B5B8A;padding:8px 0 8px 16px">\u21BB Refresh</span></div>',L=stravaData&&stravaData.length?rList():[];
+  var parts=[rNext];if(L.length)parts=[rNext,rLast,rWeek,rFit,rEffort,rLong,rPattern];
+  return head+parts.map(function(f){try{return f(L);}catch(e){console.error("run insight",e);return"";}}).join("")+(L.length?"":'<div style="text-align:center;padding:14px;color:#7A6B8A;font-size:13.5px">'+(stravaError?"Strava didn\u2019t connect. Tap Refresh to try again.":"Loading your runs from Strava\u2026")+'</div>');
 }
 
 function renderCoachTab(){
   var cv=document.getElementById("coachView");
   if(!cv)return;
-  if(!stravaData||!stravaData.length){
-    cv.innerHTML='<div style="padding:2px 0">'+coachPhasePanel()+renderMeasurements()+'<div style="text-align:center;padding:24px 20px;color:#A898B0;font-size:13px">\uD83D\uDCCA Connecting to Strava for your running insights\u2026</div></div>';
-    return;
-  }
-
-  var b=getBlock(currentDate);
-  var bid=b?b.id:"block1";
-  var _phaseHtml=coachPhasePanel();
-  var pr=b?(b.kmRange||b.weeklyKm||"15\u201325"):"15\u201325";
-  var pMin=parseInt(pr)||15;
-  var pMax=parseInt(pr.split("\u2013")[1]||pr.split("-")[1]||pMin+10)||25;
-
-  // Week start (Monday)
-  var ws=new Date(currentDate);
-  var dow=ws.getDay();
-  ws.setDate(ws.getDate()-(dow===0?6:dow-1));
-  ws=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate(),0,0,0);
-
-  var allRuns=stravaData.filter(function(a){return a.type==="Run"||a.sport_type==="Run";});
-  var weekRuns=allRuns.filter(function(a){
-    var d=new Date(a.date+"T12:00:00");return d>=ws&&d<=currentDate;
-  });
-  var weekKm=Math.round(weekRuns.reduce(function(s,a){return s+(a.distance_km||0);},0)*10)/10;
-  var vpct=Math.min(Math.round(weekKm/pMax*100),100);
-  var vc=weekKm<pMin?"#6B5B8A":"#2D6A4F";
-
-  function parsePace(p){if(!p)return 0;var parts=p.split(":");return parts.length>=2?parseFloat(parts[0])+(parseFloat(parts[1])/60):0;}
-  function fmtDate(dateStr){var d=new Date(dateStr+"T12:00:00");var days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return days[d.getDay()]+" "+d.getDate()+" "+months[d.getMonth()];}
-  function inZone(pn){return pn>=5.83;}
-  function paceColor(pn){if(!(pn>0))return "#C8B8D0";if(pn<5.83)return "#DC2626";return "#2D6A4F";}
-
-  var easyRuns=allRuns.filter(function(a){return(a.distance_km||0)<14&&(a.distance_km||0)>2;}).slice(0,5);
-  var longRuns=allRuns.filter(function(a){return(a.moving_time_min||0)>=43||(a.distance_km||0)>=10;}).slice(0,8).reverse();
-
-  var html='<div style="padding:2px 0">'+_phaseHtml;
-  html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#A898B0">COACHING ANALYSIS</span><span onclick="refreshStrava()" style="cursor:pointer;font-size:11px;font-weight:600;color:#FC4C02">\u21BB Refresh</span></div>';
-
-  // \u2500\u2500 Weekly Volume \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  html+='<div style="background:rgba(255,255,255,0.55);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(180,160,190,0.15)">'
-    +'<div style="font-size:15px;font-weight:700;color:#3D2E4A;margin-bottom:10px">Weekly Volume</div>'
-    +'<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;color:#7A6B8A">Actual this week</span><span style="font-size:13px;font-weight:700;color:#3D2E4A">'+weekKm+' km</span></div>'
-    +'<div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="font-size:13px;color:#7A6B8A">Plan target</span><span style="font-size:13px;font-weight:700;color:#3D2E4A">'+pMin+'\u2013'+pMax+' km</span></div>'
-    +'<div style="background:rgba(180,160,190,0.15);border-radius:4px;height:6px;overflow:hidden;margin-bottom:5px"><div style="height:100%;width:'+vpct+'%;background:'+vc+';border-radius:4px"></div></div>'
-    +'<div style="text-align:right;font-size:11px;color:#A898B0">'+vpct+'%</div></div>';
-
-  // Volume insight
-  var volMsg="",volColor="#6B5B8A",volIcon="\uD83C\uDFC3\u200D\u2640\uFE0F",satD=new Date(ws);satD.setDate(satD.getDate()+5);
-  var satPlan=getPlan(satD),satMin=isP27(satD)&&satPlan.run?satPlan.run.min:null,nR=weekRuns.length,volTitle=nR+" run"+(nR===1?"":"s")+" this week";
-  if(satMin){volTitle=nR+" of 2 runs done";volMsg="Wednesday 30 min, Saturday "+satMin+", both easy. Missed one? Leave it and carry on. Glute sessions come first.";if(nR>=2){volColor="#2D6A4F";volIcon="\u2705";}}
-  else volMsg="Your new plan has two easy runs a week from 28 December: Wednesday and Saturday.";
-  html+='<div style="background:rgba(107,91,138,0.07);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(107,91,138,0.2)">'
-    +'<div style="font-size:13px;font-weight:700;color:'+volColor+';margin-bottom:6px">'+volIcon+' '+volTitle+'</div>'
-    +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">'+volMsg+'</div></div>';
-
-  // \u2500\u2500 Easy Run Analysis \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  if(easyRuns.length>0){
-    html+='<div style="background:rgba(255,255,255,0.55);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(180,160,190,0.15)">'
-      +'<div style="font-size:15px;font-weight:700;color:#3D2E4A;margin-bottom:12px">Easy Run Analysis</div>';
-    var paceNums=[];
-    easyRuns.forEach(function(run){
-      var pn=parsePace(run.pace_per_km);
-      if(pn>0)paceNums.push(pn);
-      var inZ=pn>0&&inZone(pn);
-      var hr=run.avg_hr?Math.round(run.avg_hr):null;
-      var pcol=paceColor(pn);
-      var dot='<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+pcol+';margin-left:6px;vertical-align:middle"></span>';
-      html+='<div style="display:flex;align-items:center;padding:7px 0;border-bottom:0.5px solid rgba(180,160,190,0.1)">'
-        +'<div style="flex:1.7;font-size:12px;color:#7A6B8A">'+fmtDate(run.date)+'</div>'
-        +'<div style="flex:1;font-size:12px;color:#3D2E4A;text-align:center">'+run.distance_km+' km</div>'
-        +'<div style="flex:1;font-size:12px;text-align:center;color:'+(hr?"#C4607A":"#C8B8D0")+'">'+(hr?("\u2764\uFE0F"+hr):"\u2013")+'</div>'
-        +'<div style="flex:1.4;display:flex;align-items:center;justify-content:flex-end;font-size:13px;font-weight:700;color:'+pcol+'">'+run.pace_per_km+'/km'+dot+'</div></div>';
-    });
-    if(paceNums.length>0){
-      var avg=paceNums.reduce(function(a,b){return a+b;},0)/paceNums.length;
-      var fastest=Math.min.apply(null,paceNums);
-      var slowest=Math.max.apply(null,paceNums);
-      function toStr(n){var m=Math.floor(n);var s=Math.round((n-m)*60);return m+":"+(s<10?"0":"")+s;}
-      var inZoneCount=paceNums.filter(inZone).length;
-      html+='<div style="display:flex;justify-content:space-around;padding:12px 0;border-bottom:0.5px solid rgba(180,160,190,0.1);margin-top:4px">'
-        +'<div style="text-align:center"><div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:4px">AVERAGE</div><div style="font-size:22px;font-weight:700;color:#3D2E4A">'+toStr(avg)+'</div><div style="font-size:10px;color:#A898B0">/km</div></div>'
-        +'<div style="text-align:center"><div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:4px">FASTEST</div><div style="font-size:22px;font-weight:700;color:#DC2626">'+toStr(fastest)+'</div><div style="font-size:10px;color:#A898B0">/km</div></div>'
-        +'<div style="text-align:center"><div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:4px">SLOWEST</div><div style="font-size:22px;font-weight:700;color:#2D6A4F">'+toStr(slowest)+'</div><div style="font-size:10px;color:#A898B0">/km</div></div>'
-        +'</div>'
-        +'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;margin-bottom:4px">'
-        +'<div style="font-size:11px;color:#A898B0">Target 5:50/km or slower</div>'
-        +'<div style="font-size:11px;font-weight:600"><span style="color:#2D6A4F">'+inZoneCount+' in</span> \u00B7 <span style="color:#DC2626">'+paceNums.filter(function(p){return p<5.83;}).length+' fast</span></div></div>'
-        +'<div style="display:flex;gap:3px">';
-      paceNums.forEach(function(p){html+='<div style="flex:1;height:5px;border-radius:3px;background:'+paceColor(p)+'"></div>';});
-      html+='</div>';
-    }
-    html+='</div>';
-    var tooFast=paceNums.filter(function(p){return p<5.83;}).length;
-    if(tooFast>=Math.ceil(paceNums.length*0.5)){
-      html+='<div style="background:rgba(251,191,36,0.1);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(251,191,36,0.3)">'
-        +'<div style="font-size:13px;font-weight:700;color:#B8883E;margin-bottom:6px">\u26A0\uFE0F Most easy runs are too fast</div>'
-        +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">'+tooFast+' of your last '+paceNums.length+' easy runs were faster than 5:50/km. That adds fatigue you need for Thursday\u2019s glute session. Slow down until you can talk in full sentences, even if the pace looks embarrassing.</div></div>';
-    } else if(inZoneCount>=Math.ceil(paceNums.length*0.6)){
-      html+='<div style="background:rgba(45,106,79,0.08);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(45,106,79,0.2)">'
-        +'<div style="font-size:13px;font-weight:700;color:#2D6A4F;margin-bottom:6px">\u2705 Easy paces are on point</div>'
-        +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">Most of your easy runs are at 5:50/km or slower. This is exactly right \u2014 easy running at genuinely easy effort is what lets the deficit do its work without eating your glutes. Keep doing this.</div></div>';
-    }
-    // aerobic efficiency (HR-aware): distance covered per heartbeat, trended over time
-    var effRuns=easyRuns.filter(function(r){return r.avg_hr&&r.moving_time_min&&r.distance_km;});
-    if(effRuns.length>=2){
-      var chrono=effRuns.slice().reverse();
-      var effOf=function(r){var spd=r.distance_km/(r.moving_time_min/60);return spd/r.avg_hr*1000;};
-      var effs=chrono.map(effOf);
-      var hrsE=chrono.map(function(r){return Math.round(r.avg_hr);});
-      var half=Math.max(1,Math.floor(effs.length/2));
-      var oldA=effs.slice(0,half).reduce(function(a,b){return a+b;},0)/half;
-      var newA=effs.slice(effs.length-half).reduce(function(a,b){return a+b;},0)/half;
-      var dPct=Math.round((newA-oldA)/oldA*1000)/10;
-      var medHR=hrsE.slice().sort(function(a,b){return a-b;})[Math.floor(hrsE.length/2)];
-      var eTitle,eBody,eCol="#2D6A4F",eBg="rgba(45,106,79,0.08)",eBd="rgba(45,106,79,0.2)",eIc="\u2705";
-      if(dPct>=2){eTitle="Aerobic engine is growing";eBody="Across your recent easy runs you\u2019re covering more ground per heartbeat \u2014 efficiency up about "+dPct+"%. Same effort, more speed. That\u2019s the quiet signal the base work is paying off \u2014 and it means you\u2019re holding fitness through the deficit, which is the whole game right now.";}
-      else if(dPct<=-2){eTitle="Efficiency dipped recently";eBody="You\u2019re getting a little less pace per heartbeat lately (down ~"+Math.abs(dPct)+"%). One-off causes are usual \u2014 heat, a hard block, poor sleep, under-fuelling. If it persists over a couple of weeks, an easier week usually resets it.";eCol="#B8883E";eBg="rgba(184,136,62,0.1)";eBd="rgba(184,136,62,0.3)";eIc="\uD83D\uDCA1";}
-      else{eTitle="Aerobic efficiency steady";eBody="Pace-per-heartbeat is holding roughly flat across your recent easy runs. Keep the easy days genuinely easy and it should trend up over the block.";eCol="#6B5B8A";eBg="rgba(107,91,138,0.07)";eBd="rgba(107,91,138,0.2)";eIc="\u2192";}
-      var lr=effRuns[0],others=effRuns.slice(1);
-      if(lr.avg_hr&&others.length){
-        var omed=others.map(function(r){return r.avg_hr;}).sort(function(a,b){return a-b;})[Math.floor(others.length/2)];
-        var lrPn=parsePace(lr.pace_per_km);
-        if(lr.avg_hr-omed>=6&&!(lrPn>0&&lrPn<5.83)){eBody+=" Heads-up: your most recent easy run\u2019s HR (\u2764\uFE0F"+Math.round(lr.avg_hr)+") ran high for the pace versus your usual ~\u2764\uFE0F"+Math.round(omed)+" \u2014 more likely fatigue, heat or under-recovery than slacking. An extra easy or rest day can help.";}
-      }
-      html+='<div style="background:'+eBg+';border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid '+eBd+'">'
-        +'<div style="font-size:13px;font-weight:700;color:'+eCol+';margin-bottom:6px">'+eIc+' '+eTitle+'</div>'
-        +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">'+eBody+'</div>'
-        +'<div style="font-size:11px;color:#A898B0;margin-top:8px">Typical easy-run HR \u2764\uFE0F'+medHR+' \u00B7 from your last '+effRuns.length+' easy runs with HR data</div></div>';
-    } else {
-      html+='<div style="background:rgba(107,91,138,0.05);border-radius:14px;padding:12px 16px;margin-bottom:10px;border:0.5px dashed rgba(107,91,138,0.2)"><div style="font-size:12px;color:#7A6B8A;line-height:1.5">\u2764\uFE0F Wear your HR monitor on easy runs and you\u2019ll get an aerobic-efficiency trend here \u2014 the best single signal that your engine is improving (more pace at the same heart rate).</div></div>';
-    }
-  }
-
-  // \u2500\u2500 Long Run Progression \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  if(longRuns.length>=2){
-    var maxLR=Math.max.apply(null,longRuns.map(function(r){return r.distance_km||0;}));
-    var latestLR=longRuns[longRuns.length-1];
-    var prevKm=longRuns.length>1?(longRuns[longRuns.length-2].distance_km||0):0;
-    var trend=latestLR.distance_km>prevKm?"\u2191 building":latestLR.distance_km<prevKm?"\u2193 down":"= steady";
-    var totalLRkm=Math.round(longRuns.reduce(function(s,r){return s+(r.distance_km||0);},0)*10)/10;
-    var nx=new Date(currentDate);while(nx.getDay()!==6||!isP27(nx))nx.setDate(nx.getDate()+1);var nxMin=longRunMin(p27Week(nx));
-
-    html+='<div style="background:rgba(255,255,255,0.55);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(180,160,190,0.15)">'
-      +'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">'
-      +'<div style="font-size:15px;font-weight:700;color:#3D2E4A">Long run progression</div>'
-      +'<div style="font-size:11px;background:rgba(45,106,79,0.1);color:#2D6A4F;padding:3px 10px;border-radius:10px;font-weight:600">'+longRuns.length+' long runs logged</div>'
-      +'</div>'
-      // Stats row - LATEST / LONGEST EVER / TOTAL
-      +'<div style="display:flex;gap:8px;margin-bottom:16px">'
-      +'<div style="flex:1;background:white;border-radius:12px;padding:12px;text-align:center;border:0.5px solid rgba(180,160,190,0.15)">'
-      +'<div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:6px">LATEST</div>'
-      +'<div style="font-size:28px;font-weight:700;color:#2D6A4F;line-height:1">'+(latestLR.distance_km||0)+'</div>'
-      +'<div style="font-size:11px;color:#A898B0;margin-top:2px">km</div>'
-      +(latestLR.pace_per_km?'<div style="font-size:11px;color:#7A6B8A;margin-top:4px">'+latestLR.pace_per_km+'/km</div>':"")
-      +'</div>'
-      +'<div style="flex:1;background:white;border-radius:12px;padding:12px;text-align:center;border:0.5px solid rgba(180,160,190,0.15)">'
-      +'<div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:6px">LONGEST OF THESE</div>'
-      +'<div style="font-size:28px;font-weight:700;color:#2D6A4F;line-height:1">'+maxLR+'</div>'
-      +'<div style="font-size:11px;color:#A898B0;margin-top:2px">km</div>'
-      +'<div style="font-size:11px;color:#7A6B8A;margin-top:4px">'+trend+'</div>'
-      +'</div>'
-      +'<div style="flex:1;background:white;border-radius:12px;padding:12px;text-align:center;border:0.5px solid rgba(180,160,190,0.15)">'
-      +'<div style="font-size:9px;font-weight:600;letter-spacing:1px;color:#A898B0;margin-bottom:6px">TOTAL</div>'
-      +'<div style="font-size:22px;font-weight:700;color:#3D2E4A;line-height:1">'+totalLRkm+'</div>'
-      +'<div style="font-size:11px;color:#A898B0;margin-top:2px">km</div>'
-      +'<div style="font-size:11px;color:#7A6B8A;margin-top:4px">long run km</div>'
-      +'</div>'
-      +'</div>'
-      // Bar chart with km labels above and dates below
-      +'<div style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:4px;padding:0 2px">';
-    longRuns.forEach(function(r,i){
-      var km=r.distance_km||0;
-      var h=Math.max(Math.round((km/maxLR)*100),8);
-      var isLatest=(i===longRuns.length-1);
-      var d=new Date(r.date+"T12:00:00");
-      var dayNum=d.getDate();
-      var mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
-      html+='<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">'
-        +'<div style="font-size:9px;font-weight:'+(isLatest?"700":"400")+';color:'+(isLatest?"#2D6A4F":"#A898B0")+'">'+km+'</div>'
-        +'<div style="width:100%;height:'+h+'%;background:'+(isLatest?"#2D6A4F":"rgba(45,106,79,0.2)")+';border-radius:3px 3px 0 0;min-height:4px"></div>'
-        +'<div style="font-size:8px;color:#A898B0;text-align:center;line-height:1.3">'+dayNum+'<br>'+mon+'</div>'
-        +'</div>';
-    });
-    html+='</div>'
-      // Race distance context bar
-      +'<div style="background:rgba(107,91,138,0.06);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px">'
-      +'<span style="font-size:18px">\uD83C\uDFC1</span>'
-      +'<div><div style="font-size:12px;font-weight:600;color:#C4607A">Next Saturday: '+nxMin+' min easy</div>'
-      +'<div style="font-size:11px;color:#7A6B8A">Builds 45 \u2192 75 min, shorter every fourth week</div></div>'
-      +'</div>'
-      +'</div>';
-
-    // Long run insight card
-    var lrInsightTitle="",lrInsightBody="",lrInsightColor="#2D6A4F",lrInsightBg="rgba(45,106,79,0.08)",lrInsightBorder="rgba(45,106,79,0.2)",lrIcon="\u2705";
-    var latMin=Math.round(latestLR.moving_time_min||0);
-    if(latMin>nxMin+10){lrInsightTitle="Latest was "+latMin+" min";lrInsightBody="That\u2019s longer than this plan needs. Keep Saturday to "+nxMin+" min so Monday\u2019s hip thrust stays strong.";lrIcon="\uD83D\uDCA1";lrInsightColor="#B8883E";lrInsightBg="rgba(184,136,62,0.08)";lrInsightBorder="rgba(184,136,62,0.2)";}
-    else{lrInsightTitle="Plenty of base for now";lrInsightBody="Next is "+nxMin+" min easy. If you pick a half, allow 12 to 14 weeks for a proper build, with more food.";}
-    html+='<div style="background:'+lrInsightBg+';border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid '+lrInsightBorder+'">'
-      +'<div style="font-size:13px;font-weight:700;color:'+lrInsightColor+';margin-bottom:6px">'+lrIcon+' '+lrInsightTitle+'</div>'
-      +'<div style="font-size:13px;color:#4A3D5A;line-height:1.6">'+lrInsightBody+'</div>'
-      +'</div>';
-  }
+  var sub=function(t){return'<div style="font-size:18px;font-weight:700;color:#3D2E4A;margin:22px 2px 10px">'+t+'</div>';};
+  var html='<div style="padding:2px 0">'+coachRunning()+sub("Weight and strength")+coachPhasePanel();
 
   // Strength insights — each weight is stored against its exercise NAME (never a slot index),
   // so a number can never appear under the wrong lift. Legacy index-keyed logs are ignored.
@@ -1327,7 +1226,7 @@ function renderCoachTab(){
   } else {
     html+='<div style="background:rgba(255,255,255,0.55);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:0.5px solid rgba(180,160,190,0.15)"><div style="font-size:13px;font-weight:700;color:#3D2E4A;margin-bottom:6px">Strength Insights</div><div style="font-size:12px;color:#A898B0">Log a weight in any gym session (the \u201CLog: kg \u00D7 reps\u201D field) and insights appear here. Each weight is tied to its exercise by name, so it can never show under the wrong lift.</div></div>';
   }
-  html+=renderMeasurements();
+  html+=renderMeasurements()+'</div>';
   cv.innerHTML=html;
 }
 
