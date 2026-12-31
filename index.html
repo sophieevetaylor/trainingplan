@@ -132,7 +132,7 @@ body{background:linear-gradient(180deg,#FDF2F5 0%,#F0ECF8 40%,#EBE8F5 100%);colo
 </head>
 <body>
 <div class="header">
-  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.6</div>
+  <div class="label" id="headerLabel">&#127968; Home</div><div style="position:absolute;top:6px;right:10px;font-size:9px;color:#C8B8D0;font-weight:600">v10.7</div>
   <div class="nav">
     <button id="prev">&#8592;</button>
     <div class="date-display" id="dateDisplay"></div>
@@ -1287,17 +1287,54 @@ function loadGarmin(force){
     garminRefreshViews();
   });
 }
-function loadPhoneSteps(force){
+// Storage can take up to a minute to show a new count, so one check isn't enough: keep looking for a while.
+function phoneAt(){var p=phoneDay(gDs()),t=p&&p.at?new Date(p.at).getTime():0;return isNaN(t)?0:t;}
+function phoneLastAt(){var d=phone.data&&phone.data.days,m=0;for(var k in d||{}){var t=new Date(d[k].at).getTime();if(t>m)m=t;}return m;}
+var phoneTimers=[];
+function phoneWatch(secs){
+  phoneTimers.forEach(clearTimeout);phoneTimers=secs.map(function(s,i){return setTimeout(function(){
+    if(document.visibilityState!=="visible")return;
+    if(phone.wait&&phoneAt()>phone.wait.at){phone.wait=null;return;}
+    loadPhoneSteps(true,phone.wait&&i===secs.length-1);
+  },s*1000);});
+  // Never leave "Looking" on screen if the final check was skipped
+  if(phone.wait)phoneTimers.push(setTimeout(function(){if(phone.wait){phone.wait=null;phone.missed=true;garminRefreshViews();}},(secs[secs.length-1]+15)*1000));
+}
+// Tapping sync opens the Shortcut; the search for the new count starts when you come back
+function phoneSync(){phone.wait={at:phoneAt(),from:Date.now()};phone.missed=false;setTimeout(function(){if(document.visibilityState==="visible")phoneReturn();},1500);location.href=SHORTCUT_URL;}
+function phoneReturn(){
+  if(phone.wait&&Date.now()-phone.wait.from>10*60*1000)phone.wait=null;
+  loadPhoneSteps(true);
+  phoneWatch(phone.wait?[4,9,16,25,40,60,80]:Date.now()-phoneAt()>15*60*1000?[20,65]:[]);
+}
+function loadPhoneSteps(force,last){
   if(phone.loading)return;
-  if(!force&&phone.data&&Date.now()-phone.fetchedAt<5*60*1000){phoneBackfill();garminRefreshViews();return;}
-  if(force&&Date.now()-phone.fetchedAt<20*1000)return;
+  if(!force&&phone.data&&Date.now()-phone.fetchedAt<60*1000){phoneBackfill();garminRefreshViews();return;}
+  if(force&&Date.now()-phone.fetchedAt<3*1000)return;
   phone.loading=true;
   gFetch(STEPS_URL+"?date="+gDs(),function(err,json){
     phone.loading=false;phone.fetchedAt=Date.now();
+    var was=phoneSyncLine();
     if(!err){phone.data=json;phone.error=null;try{localStorage.setItem("steps-cache",JSON.stringify({at:phone.fetchedAt,data:json}))}catch(e){}phoneBackfill();}
     else{phone.error=err;if(err.code!=="http_404")console.error("Phone steps error:",err);}
-    garminRefreshViews();
+    if(phone.wait&&phoneAt()>phone.wait.at){phoneTimers.forEach(clearTimeout);phone.wait=null;phone.missed=false;showToast("Steps updated: "+gN(phoneDay(gDs()).steps));}
+    else if(last&&phone.wait){phone.wait=null;phone.missed=true;}
+    // Never redraw a page while you're typing in it
+    var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+    if(force&&!phone.changed&&was===phoneSyncLine()&&was===phone.shown)return;
+    phone.shown=phoneSyncLine();garminRefreshViews();
   });
+}
+// One line that says how fresh the count is, or what's wrong
+function phoneSyncLine(){
+  var link=function(t){return' \u00B7 <span onclick="event.stopPropagation();phoneSync()" style="color:#6B5B8A;font-weight:700;cursor:pointer;padding:6px 0">'+t+'</span>';},e=phone.error,at=phoneAt(),la=phoneLastAt();
+  if(phone.wait)return"Looking for your new step count\u2026";
+  if(e&&/key/.test(e.code))return'Steps need your app key <span onclick="event.stopPropagation();goHealthTab()" style="color:#6B5B8A;font-weight:700;cursor:pointer">\u00B7 Add it in Health</span>';
+  if(phone.missed)return"No new steps arrived. Run Send Steps in Shortcuts to see why"+link("Try again");
+  if(e&&!at)return"Couldn\u2019t load steps"+link("Sync now");
+  if(at)return"Steps as of "+gClock(at)+link("\u21BB Sync now");
+  if(la){var n=Math.round((hNoon(new Date())-hNoon(new Date(la)))/864e5);return(n>1?"Your phone last sent steps "+n+" days ago":"No steps from your phone yet today")+link("\u21BB Sync now");}
+  return"No steps from your phone yet"+link("\u21BB Sync now");
 }
 function garminRefreshViews(){
   if(viewMode==="health")renderHealthTab();
@@ -1305,7 +1342,9 @@ function garminRefreshViews(){
   else if(viewMode==="coach")renderCoachTab();
   else if(viewMode==="home"){phone.changed=false;renderDashboard();}
 }
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){loadPhoneSteps(true);loadGarmin();}});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){phoneReturn();loadGarmin();}});
+setInterval(function(){if(document.visibilityState==="visible"&&!phone.wait)loadPhoneSteps(true);},3*60*1000);
+setTimeout(function(){if(document.visibilityState==="visible")phoneReturn();},4000);
 
 // ----- Phone steps -----
 function phoneDay(ds){var d=phone.data;return d&&d.days&&d.days[ds]?d.days[ds]:null;}
@@ -1386,15 +1425,9 @@ function applyGarminDaily(){
   var d=garmin.data,ds=gDs(currentDate);
   var line=$("phone-steps-line"),pd=phoneDay(ds);
   if(line){
-    var tg=gTargetNum(currentDate),isToday=ds===gDs();
-    if(pd){
-      line.style.display="block";
-      line.innerHTML='<span style="color:#6B5B8A;font-weight:700">'+gN(pd.steps)+'</span> on your phone'+(tg?(pd.steps>=tg?' \u00B7 target hit':' \u00B7 '+gN(tg-pd.steps)+' to go'):'')
-        +(pd.at?' \u00B7 '+gClock(pd.at):'')+(isToday?' \u00B7 <a href="'+SHORTCUT_URL+'" style="color:#6B5B8A;font-weight:600;text-decoration:none">\u21BB sync</a>':'');
-    }else if(isToday&&phone.data){
-      line.style.display="block";
-      line.innerHTML='No phone count yet today \u00B7 <a href="'+SHORTCUT_URL+'" style="color:#6B5B8A;font-weight:600;text-decoration:none">\u21BB sync</a>';
-    }else{line.style.display="none";}
+    var tg=gTargetNum(currentDate),isToday=ds===gDs(),part=pd&&pd.at&&!isToday&&gDs(new Date(pd.at))===ds;
+    line.style.display=pd||isToday?"block":"none";
+    line.innerHTML=(pd?'<span style="color:#6B5B8A;font-weight:700">'+gN(pd.steps)+'</span>'+(tg?(pd.steps>=tg?' \u00B7 target hit':isToday?' \u00B7 '+gN(tg-pd.steps)+' to go':''):'')+(part?' \u00B7 only counted to '+gClock(pd.at):'')+(isToday?'<br>':''):'')+(isToday?phoneSyncLine():'');
   }
   var s=getState(),ch=$("steps-check"),lb=$("steps-label");
   if(ch&&s.steps&&!ch.classList.contains("done")){ch.classList.add("done");if(lb){lb.classList.add("done");lb.textContent=stepTarget()+" \u2713"+(s.stepsPhone?" (phone)":"");}checkPerfectDay();}
@@ -1837,8 +1870,8 @@ function renderHealthTab(){
   if(im.moderate!=null||im.vigorous!=null)inner4+=gRow("Intensity minutes today",(im.moderate||0)+" moderate \u00B7 "+(im.vigorous||0)+" vigorous");
   if(stz.avg!=null)inner4+=gRow("Average stress",stz.avg+(stz.qualifier?" \u00B7 "+gEsc(stz.qualifier.replace(/_/g," ")):""));
   if(bb.charged!=null||bb.drained!=null)inner4+=gRow("Body Battery today","+"+(bb.charged||0)+" charged \u00B7 \u2212"+(bb.drained||0)+" drained");
-  var pNote=phone.error&&phone.error.code==="http_404"?"Phone steps aren\u2019t connected yet: deploy steps.js and set up the Send Steps shortcut.":phone.error&&phone.error.code==="storage_unavailable"?"Phone steps storage isn\u2019t working: check package.json is in the repo and redeploy.":pToday&&pToday.at?"Phone count synced "+gClock(pToday.at)+".":"Steps come from your phone, never Garmin.";
-  inner4+='<div style="font-size:11px;color:#A898B0;margin-top:8px">'+pNote+' <a href="'+SHORTCUT_URL+'" style="color:#6B5B8A;font-weight:600;text-decoration:none">\u21BB Sync phone steps</a></div>';
+  var pNote=phone.error&&phone.error.code==="http_404"?"Phone steps aren\u2019t connected yet: deploy steps.js and set up the Send Steps shortcut.":phone.error&&phone.error.code==="storage_unavailable"?"Phone steps storage isn\u2019t working: check package.json is in the repo and redeploy.":phoneSyncLine();
+  inner4+='<div style="font-size:12px;color:#7A6B8A;margin-top:8px">'+pNote+'</div>';
   html+=gCard("\uD83D\uDC5F Activity","",inner4);
 
   // Weigh-ins from a Garmin scale (only shows if there are any)
@@ -2336,7 +2369,7 @@ function renderHome(){
     +hRing(tgt&&steps!=null?steps/tgt:0,steps!=null&&tgt&&steps>=tgt?"#5B8A5E":"#6B5B8A",steps!=null?iK(steps):"\u2013",tgt?"of "+iK(tgt):"","Steps","hGo('goToday')")
     +hRing(sl!=null?sl/slT:0,sl==null?"#A898B0":sl>=slT?"#5B8A5E":sl>=25200?"#B8883E":"#C4607A",sl!=null?gDur(sl):"\u2013","of "+Math.round(slT/3600)+"h","Sleep","goHealthTab()")
     +hRing(bb!=null?bb/100:0,bb==null?"#A898B0":bb>=60?"#5B8A5E":bb>=30?"#B8883E":"#C4607A",bb!=null?String(bb):"\u2013","of 100","Energy","goHealthTab()")
-    +'</div>';
+    +'</div>'+(tgt?'<div id="h-sync" style="text-align:center;font-size:12px;color:#7A6B8A;margin:-4px 0 12px">'+phoneSyncLine()+'</div>':'');
   var chip=function(done,txt){return'<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;'+(done?'background:#5B8A5E;color:#fff':'background:rgba(255,255,255,0.85);color:#4A3D5A;border:0.5px solid rgba(107,91,138,0.25)')+'">'+(done?'\u2713 ':'')+gEsc(txt)+'</span>';};
   var chips=sess.map(function(x){return chip(x.done,x.ic+" "+x.name);});
   if(tgt)chips.push(chip(!!st.steps||(steps!=null&&steps>=tgt),"\uD83D\uDC5F "+iK(tgt)+" steps"));
